@@ -20,3 +20,7 @@ Sentence content lives in `lessons.js`. Paragraph and short-explanation content 
 ## Starting-point diagnostic
 
 The homepage links to a bilingual writing diagnostic. Learners save a short writing sample and answer three questions on sentence relationships, paragraph support, and text organisation. The recommendation starts with the first skill that could use practice, or the complete-text workshop if all three choices are correct. The writing sample is available for later comparison and is not automatically scored. Samples and answers stay in the current browser, separately by practice language and context.
+
+## Topic sentences and paragraph writing
+
+Open the expanded paragraph module from the workshop card or the original paragraph lesson. The module includes Foundation and Intermediate annotated models, guided exercises, revision, and a separate independent prompt in each practice language. Module answers and drafts are saved by practice language and context in the current browser.

@@ -1,6 +1,7 @@
 import { lessons } from './lessons.js'
 import { paragraph, text } from './pilot-lessons.js'
 import { diagnostics, recommendWorkshop } from './diagnostic.js'
+import { paragraphPage, bindParagraph } from './paragraph-module.js'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
@@ -53,7 +54,7 @@ function home() {
   <section class="workshops"><h2>${tr('Oficinas de escrita', 'Writing workshops')}</h2>
     <div class="cards">
     ${workshop('Aa', tr('Frases', 'Sentences'), tr('Expresse relações de causa, contraste e condição.', 'Make cause, contrast and conditions clear.'), button('lesson', tr('Abrir lição', 'Open lesson'), true))}
-    ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('lesson/paragraph', tr('Abrir lição', 'Open lesson'), true))}
+    ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('paragraph-module', tr('Abrir módulo', 'Open module'), true))}
     ${workshop('≡', tr('Textos completos', 'Complete texts'), tr('Planeje, escreva e revise para um público real.', 'Plan, write and revise for a real audience.'), button('lesson/text', tr('Abrir lição', 'Open lesson'), true))}
     </div></section>`
 }
@@ -64,6 +65,7 @@ function lessonPage(lesson, work, unit) {
     <h1 lang="${prefs.target}">${lesson.title}</h1>
     <p lang="${prefs.target}">${lesson.objective}</p>
     ${practiceSettings()}
+    ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     <section class="panel">
       <h2>${tr('Leia o modelo', 'Read the model')}</h2>
       <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote><p>${lesson.worked}</p></div>
@@ -130,6 +132,7 @@ function progress(lesson, work, unit) {
     <ul>${entries.map(([key, label]) => `<li>${label} · ${work[key]?.trim() ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>`).join('')}</ul>
     <p>${tr('O registro mostra as etapas realizadas. O texto pode ser exportado para avaliação docente.', 'This records your activity. Export your writing for teacher assessment.')}</p>
     <div class="actions">${button(workshopRoute('lesson', unit), tr('Voltar à lição', 'Return to lesson'), true)}
+    ${unit === 'paragraph' ? button('paragraph-module', tr('Ver atividades do módulo', 'View module activities'), true) : ''}
     <button id="export" type="button">${tr('Exportar para revisão', 'Export for review')}</button></div>
   </section></article>`
 }
@@ -229,13 +232,22 @@ function render() {
   const siteName = tr('Escrita Clara', 'Clear Writing')
   document.title = siteName
   const [route, requestedUnit] = location.hash.slice(1).split('/')
-  const unit = Object.hasOwn(workshops, requestedUnit) ? requestedUnit : 'sentence'
+  const isParagraphModule = route === 'paragraph-module' || route === 'paragraph-independent'
+  const unit = isParagraphModule ? 'paragraph' : Object.hasOwn(workshops, requestedUnit) ? requestedUnit : 'sentence'
   const lesson = workshops[unit].lessons[prefs.target]
   const key = `ec-work:${lesson.id}:${prefs.context}`
   const work = load(key)
   const diagnosticKey = `ec-diagnostic:${prefs.target}:${prefs.context}`
   const diagnosticState = route === 'diagnostic' ? load(diagnosticKey) : null
+  const paragraphKey = `ec-paragraph:${prefs.target}:${prefs.context}`
+  const paragraphWork = isParagraphModule ? load(paragraphKey) : null
+  const renderParagraph = independent => paragraphPage({
+    target: prefs.target, context: prefs.context, settings: practiceSettings(),
+    work: paragraphWork, tr, safe, button, independent,
+  })
   const pages = {
+    'paragraph-module': () => renderParagraph(false),
+    'paragraph-independent': () => renderParagraph(true),
     diagnostic: () => diagnosticPage(diagnosticState),
     lesson: () => lessonPage(lesson, work, unit), independent: () => independent(lesson, work, unit),
     progress: () => progress(lesson, work, unit), worksheet: () => printPage(lesson, false, unit),
@@ -248,6 +260,12 @@ function render() {
     ${language('ui', tr('Idioma do site', 'Site language'), prefs.ui)}</div></header>
     <main id="content" tabindex="-1">${page}</main>
     <footer>${siteName} · ${tr('Português brasileiro e inglês', 'English and Brazilian Portuguese')}</footer>`
+
+  const paragraphRoot = app.querySelector('#paragraph-module')
+  if (paragraphRoot) bindParagraph(paragraphRoot, {
+    target: prefs.target, work: paragraphWork, tr,
+    persist: () => save(paragraphKey, paragraphWork),
+  })
 
   const diagnosticForm = app.querySelector('#diagnostic-form')
   if (diagnosticForm) bindDiagnostic(diagnosticForm, diagnosticState, diagnosticKey)
