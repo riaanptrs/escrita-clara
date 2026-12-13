@@ -30,3 +30,7 @@ Open the expanded paragraph module from the workshop card or the original paragr
 The Practical Writing workshop starts with an English and Brazilian Portuguese lesson on formal request emails. It includes an annotated model, separate comprehension and craft questions, teen and adult prompts, and a saved plan and revision checklist. The independent prompt, worksheet, and teacher guide are available from the lesson.
 
 **Curriculum follow-up:** When the lower-proficiency writing books arrive, review the level and scaffolding of the formal email lesson in both languages. Check whether learners first need shorter lessons on writing a subject line, turning a need into a polite request, and giving a reply deadline. Use original examples and review any proposed CEFR alignment separately.
+
+## Essays and opinion articles
+
+Open **Essays and articles** from the homepage. Brazilian Portuguese practice includes an original ENEM-style argumentative essay and a vestibular-style opinion article with a defined audience and publication. The ENEM checklist covers the five competencies as a self-review aid. The article is a genre simulation and does not claim alignment with a specific exam board. English lessons provide general argumentative essay and opinion article practice with their own models and prompts.

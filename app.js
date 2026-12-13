@@ -3,12 +3,15 @@ import { paragraph, text } from './pilot-lessons.js'
 import { diagnostics, recommendWorkshop } from './diagnostic.js'
 import { paragraphPage, bindParagraph } from './paragraph-module.js'
 import { requestEmail } from './practical-lessons.js'
+import { essay, article } from './argument-lessons.js'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
   paragraph: { lessons: paragraph, name: ['Parágrafos', 'Paragraphs'] },
   text: { lessons: text, name: ['Textos completos', 'Complete texts'] },
   practical: { lessons: requestEmail, name: ['Escrita prática', 'Practical writing'] },
+  essay: { lessons: essay, name: ['Redação argumentativa', 'Argumentative essays'] },
+  article: { lessons: article, name: ['Artigos de opinião', 'Opinion articles'] },
 }
 
 const workshopRoute = (page, unit) => unit === 'sentence' ? page : `${page}/${unit}`
@@ -59,6 +62,10 @@ function home() {
     ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('paragraph-module', tr('Abrir módulo', 'Open module'), true))}
     ${workshop('≡', tr('Textos completos', 'Complete texts'), tr('Planeje, escreva e revise para um público real.', 'Plan, write and revise for a real audience.'), button('lesson/text', tr('Abrir lição', 'Open lesson'), true))}
     ${workshop('✉', tr('Escrita prática', 'Practical writing'), tr('Escreva um e-mail formal com um pedido claro.', 'Write a formal email with a clear request.'), button('lesson/practical', tr('Abrir lição', 'Open lesson'), true))}
+    ${workshop('§', tr('Redação e artigos', 'Essays and articles'), tr('Defenda uma tese e escreva para públicos diferentes.', 'Defend a position and write for different audiences.'), `<div class="actions">
+      ${button('lesson/essay', `<span lang="${prefs.target}">${essay[prefs.target].title}</span>`, true)}
+      ${button('lesson/article', `<span lang="${prefs.target}">${article[prefs.target].title}</span>`, true)}
+    </div>`)}
     </div></section>`
 }
 
@@ -86,7 +93,7 @@ function lessonPage(lesson, work, unit) {
     </section>
     <section class="panel">
       <h2>${tr('Pratique com apoio', 'Practise with support')}</h2>
-      ${modelQuestion(lesson, work, 'choice', lesson.craft && tr('Entenda o pedido', 'Understand the request'))}
+      ${modelQuestion(lesson, work, 'choice', lesson.craft && tr('Entenda o modelo', 'Understand the model'))}
       ${lesson.craft ? modelQuestion(lesson.craft, work, 'craftChoice', tr('Observe as escolhas de escrita', 'Notice the writer’s choices')) : ''}
     </section>
     <section class="panel">
@@ -96,7 +103,7 @@ function lessonPage(lesson, work, unit) {
       ${editor('draft', tr('Primeira versão', 'First draft'), work)}
       <details><summary>${tr('Revisão guiada e exemplo', 'Revision guidance and example')}</summary>
       <div lang="${prefs.target}"><p>${lesson.feedback}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.revision}</p></div></details>
-      ${lesson.checklist ? `<fieldset class="diagnostic-item"><legend>${tr('Lista de revisão do e-mail', 'Email revision checklist')}</legend>
+      ${lesson.checklist ? `<fieldset class="diagnostic-item"><legend>${tr('Lista de revisão', 'Revision checklist')}</legend>
         ${lesson.checklist.map((item, index) => `<label lang="${prefs.target}"><input type="checkbox" data-field="check${index}" ${work[`check${index}`] ? 'checked' : ''}><span>${item}</span></label>`).join('')}
       </fieldset>` : ''}
       ${editor('revision', tr('Versão revisada', 'Revised draft'), work)}
@@ -114,6 +121,7 @@ function lessonPage(lesson, work, unit) {
       </div>
       <p class="muted">${tr('O trabalho fica salvo neste navegador.', 'Your work is saved in this browser.')}</p>
     </section>
+    ${lesson.reference ? `<p lang="${prefs.target}"><a href="${lesson.reference}">${lesson.referenceLabel}</a></p>` : ''}
     <div class="actions">
       ${button(workshopRoute('worksheet', unit), tr('Folha de atividades', 'Worksheet'), true)}
       ${button(workshopRoute('guide', unit), tr('Guia docente', 'Teacher guide'), true)}
