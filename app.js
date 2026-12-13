@@ -4,6 +4,7 @@ import { diagnostics, recommendWorkshop } from './diagnostic.js'
 import { paragraphPage, bindParagraph } from './paragraph-module.js'
 import { requestEmail } from './practical-lessons.js'
 import { essay, article } from './argument-lessons.js'
+import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
@@ -66,6 +67,7 @@ function home() {
       ${button('lesson/essay', `<span lang="${prefs.target}">${essay[prefs.target].title}</span>`, true)}
       ${button('lesson/article', `<span lang="${prefs.target}">${article[prefs.target].title}</span>`, true)}
     </div>`)}
+    ${workshop('✓', tr('IELTS e TOEFL iBT', 'IELTS and TOEFL iBT'), tr('Pratique os formatos de escrita dos exames em inglês.', 'Practise the English writing tasks used in both exams.'), button('exams', tr('Ver tarefas dos exames', 'Explore exam tasks'), true))}
     </div></section>`
 }
 
@@ -271,7 +273,15 @@ function render() {
     target: prefs.target, context: prefs.context, settings: practiceSettings(),
     work: paragraphWork, tr, safe, button, independent,
   })
+  const examTask = ['exams', 'exam-practice'].includes(route) ? getExamTask(requestedUnit) : null
+  const examKey = `ec-exam:${requestedUnit}`
+  const examWork = examTask ? load(examKey) : null
+  const renderExam = independent => examTask
+    ? examPage({ id: requestedUnit, work: examWork, independent, tr, safe, button })
+    : examIndex(tr, button)
   const pages = {
+    exams: () => renderExam(false),
+    'exam-practice': () => renderExam(true),
     'paragraph-module': () => renderParagraph(false),
     'paragraph-independent': () => renderParagraph(true),
     diagnostic: () => diagnosticPage(diagnosticState),
@@ -286,6 +296,11 @@ function render() {
     ${language('ui', tr('Idioma do site', 'Site language'), prefs.ui)}</div></header>
     <main id="content" tabindex="-1">${page}</main>
     <footer>${siteName} · ${tr('Português brasileiro e inglês', 'English and Brazilian Portuguese')}</footer>`
+
+  const examRoot = app.querySelector('#exam-task')
+  if (examRoot) bindExam(examRoot, {
+    task: examTask, work: examWork, tr, persist: () => save(examKey, examWork),
+  })
 
   const paragraphRoot = app.querySelector('#paragraph-module')
   if (paragraphRoot) bindParagraph(paragraphRoot, {

@@ -34,3 +34,7 @@ The Practical Writing workshop starts with an English and Brazilian Portuguese l
 ## Essays and opinion articles
 
 Open **Essays and articles** from the homepage. Brazilian Portuguese practice includes an original ENEM-style argumentative essay and a vestibular-style opinion article with a defined audience and publication. The ENEM checklist covers the five competencies as a self-review aid. The article is a genre simulation and does not claim alignment with a specific exam board. English lessons provide general argumentative essay and opinion article practice with their own models and prompts.
+
+## IELTS and TOEFL iBT writing
+
+The **IELTS and TOEFL iBT** section covers IELTS Academic Task 1, General Training Task 1, and shared Task 2, plus TOEFL iBT Build a Sentence, Write an Email, and Write for an Academic Discussion. Guidance follows the site language, while original task prompts, models, and responses are in English. Guided and independent work is saved separately by task in the current browser. The section provides practice without generating official scores.
