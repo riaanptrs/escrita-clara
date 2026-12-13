@@ -3,7 +3,7 @@ import { paragraphContent } from './paragraph-content.js'
 const initialOrder = [3, 1, 0, 2]
 const validOrders = ['0,1,2,3', '0,2,1,3']
 
-export function paragraphPage({ target, context, settings, work, tr, safe, button, independent }) {
+export function paragraphPage({ target, context, settings, work, tr, safe, button, stepNav, independent }) {
   const content = paragraphContent[target]
   const field = (key, label, small = false) => `<label for="para-${key}">${label}</label>
     <textarea id="para-${key}" lang="${target}" data-paragraph-field="${key}" ${small ? 'class="short-answer"' : ''}>${safe(work[key])}</textarea>`
@@ -22,18 +22,24 @@ export function paragraphPage({ target, context, settings, work, tr, safe, butto
   return `<article class="page" id="paragraph-module">
     <h1 lang="${target}">${content.title}</h1>
     ${settings}
+    ${stepNav([
+      ['paragraph-model', tr('Modelos', 'Models')], ['paragraph-practice', tr('Atividades', 'Activities')],
+      ['paragraph-drafting', tr('Rascunho', 'Draft')], ['paragraph-revision', tr('Revisão', 'Revision')],
+    ])}
     <p class="module-progress" data-paragraph-progress>${progressText(work, content, tr)}</p>
     <section class="panel">
-      <h2>${tr('Estude os modelos', 'Study the models')}</h2>
+      <h2 id="paragraph-model" tabindex="-1">${tr('Estude os modelos', 'Study the models')}</h2>
       <div lang="${target}"><p>${content.concept}</p>
       ${content.models.map(([level, segments]) => `<details class="model">
         <summary>${level}</summary>
         <blockquote>${segments.map(([sentence]) => sentence).join(' ')}</blockquote>
         <ol>${segments.map(([sentence, note]) => `<li><strong>${sentence}</strong> ${note}</li>`).join('')}</ol>
       </details>`).join('')}</div>
+      <label class="model-check"><input type="checkbox" data-paragraph-checklist="modelRead" ${work.checklist?.modelRead ? 'checked' : ''}>
+        ${tr('Estudei os modelos', 'I studied the models')}</label>
     </section>
     <section class="panel">
-      <h2>${tr('Identifique as partes do parágrafo', 'Identify parts of a paragraph')}</h2>
+      <h2 id="paragraph-practice" tabindex="-1">${tr('Identifique as partes do parágrafo', 'Identify parts of a paragraph')}</h2>
       ${content.choices.map(([title, prompt, options], index) => `<fieldset class="diagnostic-item" lang="${target}">
         <legend>${title}</legend><p>${prompt}</p>
         ${options.map(([option], optionIndex) => `<label>
@@ -52,7 +58,7 @@ export function paragraphPage({ target, context, settings, work, tr, safe, butto
       <p lang="${target}" role="status" data-order-feedback>${work.orderChecked ? orderFeedback(work, content, target) : ''}</p>
     </section>
     <section class="panel">
-      <h2>${tr('C. Construa um parágrafo', 'C. Build a paragraph')}</h2>
+      <h2 id="paragraph-drafting" tabindex="-1">${tr('C. Construa um parágrafo', 'C. Build a paragraph')}</h2>
       <p lang="${target}">${content.prompts[context]}</p>
       <div lang="${target}">${content.fields.map((label, index) => field(`sentence${index}`, label, true)).join('')}</div>
     </section>
@@ -69,7 +75,7 @@ export function paragraphPage({ target, context, settings, work, tr, safe, butto
       ${field('modelReflection', tr('Qual mudança no exemplo ajuda o leitor? Explique por quê.', 'Which change in the example helps the reader? Explain why.'), true)}
     </section>
     <section class="panel">
-      <h2>${tr('I. Compare e revise seu texto', 'I. Compare and revise your writing')}</h2>
+      <h2 id="paragraph-revision" tabindex="-1">${tr('I. Compare e revise seu texto', 'I. Compare and revise your writing')}</h2>
       <div class="draft-pair">
         <div><h3>${tr('Primeira versão', 'First draft')}</h3><div class="draft-copy" lang="${target}" data-paragraph-draft>${safe(firstDraft(work, tr))}</div></div>
         <div>${field('revision', tr('Versão revisada', 'Revised paragraph'))}</div>

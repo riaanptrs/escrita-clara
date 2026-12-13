@@ -38,3 +38,7 @@ Open **Essays and articles** from the homepage. Brazilian Portuguese practice in
 ## IELTS and TOEFL iBT writing
 
 The **IELTS and TOEFL iBT** section covers IELTS Academic Task 1, General Training Task 1, and shared Task 2, plus TOEFL iBT Build a Sentence, Write an Email, and Write for an Academic Discussion. Guidance follows the site language, while original task prompts, models, and responses are in English. Guided and independent work is saved separately by task in the current browser. The section provides practice without generating official scores.
+
+## Learning paths and progress
+
+The homepage groups lessons into writing foundations, genres, and exam preparation. The genre path includes complaint letters, reviews, and proposals in both practice languages. **My progress** shows saved work for the selected language and context, plus English exam practice, on the current browser. The lesson navigation jumps to the model, guided work, drafting, or revision where available.

@@ -5,12 +5,17 @@ import { paragraphPage, bindParagraph } from './paragraph-module.js'
 import { requestEmail } from './practical-lessons.js'
 import { essay, article } from './argument-lessons.js'
 import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js'
+import { examGroups } from './exam-content.js'
+import { complaint, review, proposal } from './genre-lessons.js'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
   paragraph: { lessons: paragraph, name: ['Parágrafos', 'Paragraphs'] },
   text: { lessons: text, name: ['Textos completos', 'Complete texts'] },
   practical: { lessons: requestEmail, name: ['Escrita prática', 'Practical writing'] },
+  complaint: { lessons: complaint, name: ['Reclamações', 'Complaints'] },
+  review: { lessons: review, name: ['Resenhas', 'Reviews'] },
+  proposal: { lessons: proposal, name: ['Propostas', 'Proposals'] },
   essay: { lessons: essay, name: ['Redação argumentativa', 'Argumentative essays'] },
   article: { lessons: article, name: ['Artigos de opinião', 'Opinion articles'] },
 }
@@ -38,7 +43,10 @@ const language = (id, label, value) => `<label>${label}<select id="${id}" data-p
   <option value="pt-BR" ${value === 'pt-BR' ? 'selected' : ''}>Português (Brasil)</option>
   <option value="en" ${value === 'en' ? 'selected' : ''}>English</option></select></label>`
 const button = (route, label, secondary = false) => `<a class="button ${secondary ? 'secondary' : ''}" href="#${route}">${label}</a>`
-const workshop = (icon, title, description, action) => `<article class="card"><span class="icon" aria-hidden="true">${icon}</span><h3>${title}</h3><p>${description}</p>${action}</article>`
+const workshop = (icon, title, description, action) => `<article class="card"><span class="icon" aria-hidden="true">${icon}</span><h3>${title}</h3><p>${description}</p><div class="actions">${action}</div></article>`
+const lessonLink = (route, lesson) => button(route, `<span lang="${prefs.target}">${lesson.title}</span>`, true)
+const stepNav = steps => `<nav class="step-nav no-print" aria-label="${tr('Etapas da lição', 'Lesson steps')}">${steps.map(([id, label]) =>
+  `<button type="button" class="secondary" data-jump="${id}">${label}</button>`).join('')}</nav>`
 
 const practiceSettings = () => `<div class="settings">
       ${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}
@@ -57,18 +65,35 @@ function home() {
     ${button('lesson', tr('Começar a escrever', 'Start writing'), true)}</div></div>
     <div class="notebook" aria-hidden="true"><div class="sheet"><small>${tr('CADERNO DE ESCRITA', 'WRITING NOTEBOOK')}</small><strong>${tr('Uma ideia clara', 'One clear idea')}</strong><p>${tr('A biblioteca fica aberta à noite. <span>Assim</span>, mais pessoas podem visitá-la depois do trabalho.', 'The library stays open late, <span>so</span> more people can visit after work.')}</p></div></div>
   </section>
-  <section class="workshops"><h2>${tr('Oficinas de escrita', 'Writing workshops')}</h2>
-    <div class="cards">
-    ${workshop('Aa', tr('Frases', 'Sentences'), tr('Expresse relações de causa, contraste e condição.', 'Make cause, contrast and conditions clear.'), button('lesson', tr('Abrir lição', 'Open lesson'), true))}
-    ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('paragraph-module', tr('Abrir módulo', 'Open module'), true))}
-    ${workshop('≡', tr('Textos completos', 'Complete texts'), tr('Planeje, escreva e revise para um público real.', 'Plan, write and revise for a real audience.'), button('lesson/text', tr('Abrir lição', 'Open lesson'), true))}
-    ${workshop('✉', tr('Escrita prática', 'Practical writing'), tr('Escreva um e-mail formal com um pedido claro.', 'Write a formal email with a clear request.'), button('lesson/practical', tr('Abrir lição', 'Open lesson'), true))}
-    ${workshop('§', tr('Redação e artigos', 'Essays and articles'), tr('Defenda uma tese e escreva para públicos diferentes.', 'Defend a position and write for different audiences.'), `<div class="actions">
-      ${button('lesson/essay', `<span lang="${prefs.target}">${essay[prefs.target].title}</span>`, true)}
-      ${button('lesson/article', `<span lang="${prefs.target}">${article[prefs.target].title}</span>`, true)}
-    </div>`)}
-    ${workshop('✓', tr('IELTS e TOEFL iBT', 'IELTS and TOEFL iBT'), tr('Pratique os formatos de escrita dos exames em inglês.', 'Practise the English writing tasks used in both exams.'), button('exams', tr('Ver tarefas dos exames', 'Explore exam tasks'), true))}
-    </div></section>`
+  <div class="catalog">
+    <div class="catalog-tools">${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}
+      ${button('learning-progress', tr('Retomar atividades', 'Resume saved work'), true)}
+    </div>
+    <section class="workshops" aria-labelledby="foundations-title">
+      <h2 id="foundations-title">${tr('Fundamentos da escrita', 'Writing foundations')}</h2>
+      <div class="cards">
+        ${workshop('Aa', tr('Frases', 'Sentences'), tr('Expresse relações de causa, contraste e condição.', 'Make cause, contrast and conditions clear.'), lessonLink('lesson', lessons[prefs.target]))}
+        ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('paragraph-module', tr('Construção de parágrafos', 'Paragraph writing'), true))}
+        ${workshop('≡', tr('Textos completos', 'Complete texts'), tr('Planeje, escreva e revise para um público real.', 'Plan, write and revise for a real audience.'), lessonLink('lesson/text', text[prefs.target]))}
+      </div>
+    </section>
+    <section class="workshops" aria-labelledby="genres-title">
+      <h2 id="genres-title">${tr('Gêneros de escrita', 'Writing genres')}</h2>
+      <div class="cards">
+        ${workshop('✉', tr('Correspondência', 'Correspondence'), tr('Faça pedidos precisos e escreva para um destinatário específico.', 'Make precise requests and write for a specific recipient.'), lessonLink('lesson/practical', requestEmail[prefs.target]) + lessonLink('lesson/complaint', complaint[prefs.target]))}
+        ${workshop('§', tr('Redação e artigos', 'Essays and articles'), tr('Defenda uma tese e escreva para públicos diferentes.', 'Defend a position and write for different audiences.'), lessonLink('lesson/essay', essay[prefs.target]) + lessonLink('lesson/article', article[prefs.target]))}
+        ${workshop('↗', tr('Resenhas e propostas', 'Reviews and proposals'), tr('Avalie uma experiência e recomende uma ação viável.', 'Evaluate an experience and recommend a feasible action.'), lessonLink('lesson/review', review[prefs.target]) + lessonLink('lesson/proposal', proposal[prefs.target]))}
+      </div>
+    </section>
+    <section class="workshops" aria-labelledby="exams-title">
+      <h2 id="exams-title">${tr('Preparação para provas', 'Exam preparation')}</h2>
+      <div class="cards">
+        ${workshop('BR', tr('ENEM e vestibulares', 'ENEM and entrance exams'), tr('Pratique redação dissertativo-argumentativa e artigo de opinião em português.', 'Practise Brazilian Portuguese essays and opinion articles.'), `<a class="button secondary" lang="pt-BR" href="#lesson/essay/pt-BR">Redação do ENEM</a>
+          <a class="button secondary" lang="pt-BR" href="#lesson/article/pt-BR">Artigo de opinião</a>`)}
+        ${workshop('EN', tr('IELTS e TOEFL iBT', 'IELTS and TOEFL iBT'), tr('Pratique as tarefas em inglês, com orientação nos dois idiomas.', 'Practise the tasks in English, with guidance in both languages.'), button('exams', tr('Ver tarefas dos exames', 'Explore exam tasks'), true))}
+      </div>
+    </section>
+  </div>`
 }
 
 function modelQuestion(question, work, field, title) {
@@ -88,21 +113,33 @@ function lessonPage(lesson, work, unit) {
     <p lang="${prefs.target}">${lesson.objective}</p>
     ${practiceSettings()}
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
+    ${stepNav([
+      ['lesson-model', tr('Modelo', 'Model')], ['lesson-practice', tr('Prática guiada', 'Guided practice')],
+      ['lesson-draft', tr('Rascunho', 'Draft')], ['lesson-revision', tr('Revisão', 'Revision')],
+    ])}
     <section class="panel">
-      <h2>${tr('Leia o modelo', 'Read the model')}</h2>
+      <h2 id="lesson-model" tabindex="-1">${tr('Leia o modelo', 'Read the model')}</h2>
       <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
         ${lesson.craft ? `<details><summary lang="${prefs.ui}">${tr('Ver anotações do modelo', 'See model annotations')}</summary><p>${lesson.worked}</p></details>` : `<p>${lesson.worked}</p>`}</div>
+      <label class="model-check"><input type="checkbox" data-field="modelRead" ${work.modelRead ? 'checked' : ''}>
+        ${tr('Estudei o modelo', 'I studied the model')}</label>
     </section>
     <section class="panel">
-      <h2>${tr('Pratique com apoio', 'Practise with support')}</h2>
+      <h2 id="lesson-practice" tabindex="-1">${tr('Pratique com apoio', 'Practise with support')}</h2>
       ${modelQuestion(lesson, work, 'choice', lesson.craft && tr('Entenda o modelo', 'Understand the model'))}
       ${lesson.craft ? modelQuestion(lesson.craft, work, 'craftChoice', tr('Observe as escolhas de escrita', 'Notice the writer’s choices')) : ''}
     </section>
     <section class="panel">
-      <h2>${tr('Escreva e revise', 'Write and revise')}</h2>
+      <h2 id="lesson-draft" tabindex="-1">${tr('Planeje e escreva', 'Plan and write')}</h2>
       <p lang="${prefs.target}">${lesson.prompts[prefs.context]}</p>
       ${lesson.plan ? `<p lang="${prefs.target}">${lesson.plan}</p>${editor('plan', tr('Seu plano', 'Your plan'), work)}` : ''}
       ${editor('draft', tr('Primeira versão', 'First draft'), work)}
+    </section>
+    <section class="panel">
+      <h2 id="lesson-revision" tabindex="-1">${tr('Revise seu texto', 'Revise your writing')}</h2>
+      <details><summary>${tr('Rever a proposta e o plano', 'Reopen the prompt and plan')}</summary>
+      <p lang="${prefs.target}">${lesson.prompts[prefs.context]}</p>
+      ${lesson.plan ? `<div class="draft-copy" lang="${prefs.target}" data-plan-copy>${safe(work.plan)}</div>` : ''}</details>
       <details><summary>${tr('Revisão guiada e exemplo', 'Revision guidance and example')}</summary>
       <div lang="${prefs.target}"><p>${lesson.feedback}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.revision}</p></div></details>
       ${lesson.checklist ? `<fieldset class="diagnostic-item"><legend>${tr('Lista de revisão', 'Revision checklist')}</legend>
@@ -155,12 +192,56 @@ function progress(lesson, work, unit) {
     <h2 lang="${prefs.target}">${lesson.title}</h2>
     <p>${tr('Idioma e contexto da prática', 'Practice language and context')} · ${prefs.target === 'en' ? 'English' : 'Português (Brasil)'} · ${prefs.context === 'teen' ? tr('Adolescente', 'Teen') : tr('Adulto', 'Adult')}</p>
     ${lesson.craft ? `<p>${tr('Perguntas sobre o modelo respondidas', 'Model questions answered')} · ${[work.choice, work.craftChoice].filter(Number.isInteger).length}/2</p>` : ''}
-    <ul>${entries.map(([key, label]) => `<li>${label} · ${work[key]?.trim() ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>`).join('')}</ul>
+    <ul><li>${tr('Modelo estudado', 'Model studied')} · ${work.modelRead ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>${entries.map(([key, label]) => `<li>${label} · ${work[key]?.trim() ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>`).join('')}</ul>
     <p>${tr('O registro mostra as etapas realizadas. O texto pode ser exportado para avaliação docente.', 'This records your activity. Export your writing for teacher assessment.')}</p>
     <div class="actions">${button(workshopRoute('lesson', unit), tr('Voltar à lição', 'Return to lesson'), true)}
     ${unit === 'paragraph' ? button('paragraph-module', tr('Ver atividades do módulo', 'View module activities'), true) : ''}
     <button id="export" type="button">${tr('Exportar para revisão', 'Export for review')}</button></div>
   </section></article>`
+}
+
+function learningProgress() {
+  const savedText = (value, label) => `<li>${label} · ${typeof value === 'string' && value.trim() ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>`
+  const guidedStatus = work => `<ul class="work-status">
+    <li>${tr('Modelo estudado', 'Model studied')} · ${work.modelRead ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>
+    ${savedText(work.draft, tr('Rascunho', 'Draft'))}
+    ${savedText(work.revision, tr('Revisão', 'Revision'))}
+    ${savedText(work.transfer, tr('Prática independente', 'Independent practice'))}
+  </ul>`
+  const paragraphWork = load(`ec-paragraph:${prefs.target}:${prefs.context}`)
+  const drafted = Object.entries(paragraphWork).find(([key, value]) => /^sentence[0-4]$/.test(key) && value?.trim())?.[1]
+  const entries = Object.entries(workshops).map(([id, workshop]) => {
+    const lesson = workshop.lessons[prefs.target]
+    return `<li><h3 lang="${prefs.target}">${lesson.title}</h3>
+      ${guidedStatus(load(`ec-work:${lesson.id}:${prefs.context}`))}
+      <div class="actions">${button(workshopRoute('lesson', id), tr('Abrir lição', 'Open lesson'), true)}
+      ${button(workshopRoute('progress', id), tr('Ver etapas e exportar', 'View steps and export'), true)}</div></li>`
+  })
+  return `<article class="page">
+    <h1>${tr('Meu progresso', 'My progress')}</h1>
+    <p>${tr('Veja o que está salvo neste navegador e retome a atividade quando quiser.', 'See what is saved in this browser and pick up where you left off.')}</p>
+    ${practiceSettings()}
+    <section class="panel"><h2>${tr('Oficinas de escrita', 'Writing workshops')}</h2>
+      <ul class="progress-list">
+        <li><h3>${tr('Módulo de construção de parágrafos', 'Paragraph writing module')}</h3>
+          ${guidedStatus({ ...paragraphWork, draft: drafted, modelRead: paragraphWork.checklist?.modelRead })}
+          ${button('paragraph-module', tr('Abrir módulo', 'Open module'), true)}</li>
+        ${entries.join('')}
+      </ul>
+    </section>
+    <section class="panel"><h2>IELTS · TOEFL iBT</h2>
+      <ul class="progress-list">${examGroups.flatMap(group => group.tasks).map(id => {
+        const task = getExamTask(id)
+        const work = load(`ec-exam:${id}`)
+        const status = task.sentences
+          ? `<ul class="work-status">${savedText(work.sentence0 || work.sentence1, tr('Prática guiada', 'Guided practice'))}
+            ${savedText(work.sentence2, tr('Prática independente', 'Independent practice'))}</ul>`
+          : guidedStatus(work)
+        return `<li><h3 lang="en">${task.title}</h3>${status}
+          ${button(`exams/${id}`, tr('Abrir tarefa', 'Open task'), true)}</li>`
+      }).join('')}</ul>
+    </section>
+  </article>`
 }
 
 function printPage(lesson, guide, unit) {
@@ -259,7 +340,12 @@ function render() {
   document.documentElement.lang = prefs.ui
   const siteName = tr('Escrita Clara', 'Clear Writing')
   document.title = siteName
-  const [route, requestedUnit] = location.hash.slice(1).split('/')
+  const [route, requestedUnit, requestedLanguage] = location.hash.slice(1).split('/')
+  if (route === 'lesson' && Object.hasOwn(workshops, requestedUnit) && (requestedLanguage === 'pt-BR' || requestedLanguage === 'en')) {
+    prefs.practiceOverride = requestedLanguage === prefs.ui ? undefined : requestedLanguage
+    save('ec-preferences', prefs)
+    history.replaceState(null, '', `#${workshopRoute(route, requestedUnit)}`)
+  }
   const isParagraphModule = route === 'paragraph-module' || route === 'paragraph-independent'
   const unit = isParagraphModule ? 'paragraph' : Object.hasOwn(workshops, requestedUnit) ? requestedUnit : 'sentence'
   const lesson = workshops[unit].lessons[prefs.target]
@@ -271,15 +357,16 @@ function render() {
   const paragraphWork = isParagraphModule ? load(paragraphKey) : null
   const renderParagraph = independent => paragraphPage({
     target: prefs.target, context: prefs.context, settings: practiceSettings(),
-    work: paragraphWork, tr, safe, button, independent,
+    work: paragraphWork, tr, safe, button, stepNav, independent,
   })
   const examTask = ['exams', 'exam-practice'].includes(route) ? getExamTask(requestedUnit) : null
   const examKey = `ec-exam:${requestedUnit}`
   const examWork = examTask ? load(examKey) : null
   const renderExam = independent => examTask
-    ? examPage({ id: requestedUnit, work: examWork, independent, tr, safe, button })
+    ? examPage({ id: requestedUnit, work: examWork, independent, tr, safe, button, stepNav })
     : examIndex(tr, button)
   const pages = {
+    'learning-progress': learningProgress,
     exams: () => renderExam(false),
     'exam-practice': () => renderExam(true),
     'paragraph-module': () => renderParagraph(false),
@@ -292,7 +379,10 @@ function render() {
   const page = Object.hasOwn(pages, route) ? pages[route]() : home()
   app.innerHTML = `<a class="skip" href="#content">${tr('Ir para o conteúdo', 'Skip to content')}</a>
     <header><div class="bar"><a class="brand" href="#home"><span class="mark" aria-hidden="true">✎</span>${siteName}</a>
-    <nav aria-label="${tr('Menu principal', 'Main menu')}"><a href="#home">${tr('Oficinas', 'Workshops')}</a><a href="#${workshopRoute('progress', unit)}">${tr('Meu progresso', 'My progress')}</a></nav>
+    <nav aria-label="${tr('Menu principal', 'Main menu')}">
+      <a href="#home" ${!Object.hasOwn(pages, route) ? 'aria-current="page"' : ''}>${tr('Oficinas', 'Workshops')}</a>
+      <a href="#exams" ${route === 'exams' || route === 'exam-practice' ? 'aria-current="page"' : ''}>IELTS · TOEFL</a>
+      <a href="#learning-progress" ${route === 'learning-progress' || route === 'progress' ? 'aria-current="page"' : ''}>${tr('Meu progresso', 'My progress')}</a></nav>
     ${language('ui', tr('Idioma do site', 'Site language'), prefs.ui)}</div></header>
     <main id="content" tabindex="-1">${page}</main>
     <footer>${siteName} · ${tr('Português brasileiro e inglês', 'English and Brazilian Portuguese')}</footer>`
@@ -306,6 +396,14 @@ function render() {
   if (paragraphRoot) bindParagraph(paragraphRoot, {
     target: prefs.target, work: paragraphWork, tr,
     persist: () => save(paragraphKey, paragraphWork),
+  })
+
+  app.querySelectorAll('[data-jump]').forEach(control => {
+    control.addEventListener('click', () => {
+      const heading = document.getElementById(control.dataset.jump)
+      heading.focus({ preventScroll: true })
+      heading.scrollIntoView({ block: 'start' })
+    })
   })
 
   const diagnosticForm = app.querySelector('#diagnostic-form')
@@ -333,6 +431,7 @@ function render() {
   })
   app.querySelectorAll('[data-field]').forEach(input => {
     input.addEventListener('input', () => {
+      if (input.dataset.field === 'plan') app.querySelector('[data-plan-copy]').textContent = input.value
       work[input.dataset.field] = input.type === 'checkbox' ? input.checked : input.value
       save(key, work)
       updateComparison()

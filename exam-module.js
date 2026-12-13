@@ -33,7 +33,7 @@ function wordStatus(task, value, tr) {
   return task.minimum ? `${count} / ${task.minimum} ${tr('no mínimo', 'minimum')}` : count
 }
 
-export function examPage({ id, work, independent, tr, safe, button }) {
+export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
   const task = getExamTask(id)
   const field = (key, label, showCount = false) => `<label for="exam-${key}">${label}</label>
     <textarea id="exam-${key}" lang="en" data-exam-field="${key}">${safe(work[key])}</textarea>
@@ -45,17 +45,22 @@ export function examPage({ id, work, independent, tr, safe, button }) {
     ${button('exams', tr('Todos os exames', 'All exam tasks'), true)}
     <h1 lang="en">${task.title}</h1>
     ${independent ? `<p>${tr('Prática independente', 'Independent practice')}</p>` : `<p>${tr(...task.guidance)}</p>`}
+    ${!independent && !task.sentences ? stepNav([
+      ['exam-model', tr('Modelo', 'Model')], ['exam-drafting', tr('Rascunho e revisão', 'Draft and revision')],
+    ]) : ''}
     ${task.sentences ? sentencePractice(task, work, independent, tr, safe) : independent ? `<section class="panel">
       ${prompt}${field('transfer', tr('Sua resposta em inglês', 'Your response in English'), true)}
     </section>` : `
       <section class="panel">
-        <h2>${tr('Entenda a tarefa', 'Understand the task')}</h2>
+        <h2 id="exam-model" tabindex="-1">${tr('Entenda a tarefa', 'Understand the task')}</h2>
         ${prompt}
         <details open><summary>${tr('Leia o modelo', 'Read the model')}</summary><blockquote lang="en">${task.model}</blockquote></details>
         <details><summary>${tr('Observe as escolhas de escrita', 'Notice the writer’s choices')}</summary><p>${tr(...task.notice)}</p></details>
+        <label class="model-check"><input type="checkbox" data-exam-field="modelRead" ${work.modelRead ? 'checked' : ''}>
+          ${tr('Estudei o modelo', 'I studied the model')}</label>
       </section>
       <section class="panel">
-        <h2>${tr('Planeje, escreva e revise', 'Plan, write and revise')}</h2>
+        <h2 id="exam-drafting" tabindex="-1">${tr('Planeje, escreva e revise', 'Plan, write and revise')}</h2>
         <details><summary>${tr('Releia a tarefa', 'Reopen the task')}</summary>${prompt}</details>
         ${field('plan', tr('Seu plano', 'Your plan'))}
         ${field('draft', tr('Primeira versão em inglês', 'First draft in English'), true)}
