@@ -2,11 +2,13 @@ import { lessons } from './lessons.js'
 import { paragraph, text } from './pilot-lessons.js'
 import { diagnostics, recommendWorkshop } from './diagnostic.js'
 import { paragraphPage, bindParagraph } from './paragraph-module.js'
+import { requestEmail } from './practical-lessons.js'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
   paragraph: { lessons: paragraph, name: ['Parágrafos', 'Paragraphs'] },
   text: { lessons: text, name: ['Textos completos', 'Complete texts'] },
+  practical: { lessons: requestEmail, name: ['Escrita prática', 'Practical writing'] },
 }
 
 const workshopRoute = (page, unit) => unit === 'sentence' ? page : `${page}/${unit}`
@@ -56,7 +58,18 @@ function home() {
     ${workshop('Aa', tr('Frases', 'Sentences'), tr('Expresse relações de causa, contraste e condição.', 'Make cause, contrast and conditions clear.'), button('lesson', tr('Abrir lição', 'Open lesson'), true))}
     ${workshop('¶', tr('Parágrafos', 'Paragraphs'), tr('Desenvolva um ponto com exemplos e explicações.', 'Develop a point with examples and explanation.'), button('paragraph-module', tr('Abrir módulo', 'Open module'), true))}
     ${workshop('≡', tr('Textos completos', 'Complete texts'), tr('Planeje, escreva e revise para um público real.', 'Plan, write and revise for a real audience.'), button('lesson/text', tr('Abrir lição', 'Open lesson'), true))}
+    ${workshop('✉', tr('Escrita prática', 'Practical writing'), tr('Escreva um e-mail formal com um pedido claro.', 'Write a formal email with a clear request.'), button('lesson/practical', tr('Abrir lição', 'Open lesson'), true))}
     </div></section>`
+}
+
+function modelQuestion(question, work, field, title) {
+  const heading = title ? `<h3 lang="${prefs.ui}">${title}</h3>` : ''
+  return `<div data-question="${field}" lang="${prefs.target}">
+    ${heading}<p>${question.question}</p>
+    <div class="options">${question.options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${work[field] === index}">${option}</button>`).join('')}</div>
+    <p id="${field === 'choice' ? 'response' : 'craft-response'}" role="status">${question.responses[work[field]] ?? ''}</p>
+    <details><summary lang="${prefs.ui}">${tr('Ver dica', 'Show hint')}</summary><p>${question.hint}</p></details>
+  </div>`
 }
 
 function lessonPage(lesson, work, unit) {
@@ -68,14 +81,13 @@ function lessonPage(lesson, work, unit) {
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     <section class="panel">
       <h2>${tr('Leia o modelo', 'Read the model')}</h2>
-      <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote><p>${lesson.worked}</p></div>
+      <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
+        ${lesson.craft ? `<details><summary lang="${prefs.ui}">${tr('Ver anotações do modelo', 'See model annotations')}</summary><p>${lesson.worked}</p></details>` : `<p>${lesson.worked}</p>`}</div>
     </section>
     <section class="panel">
       <h2>${tr('Pratique com apoio', 'Practise with support')}</h2>
-      <div lang="${prefs.target}"><p>${lesson.question}</p>
-      <div class="options">${lesson.options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${work.choice === index}">${option}</button>`).join('')}</div>
-      <p id="response" role="status">${lesson.responses[work.choice] ?? ''}</p>
-      <details><summary>${tr('Ver dica', 'Show hint')}</summary><p>${lesson.hint}</p></details></div>
+      ${modelQuestion(lesson, work, 'choice', lesson.craft && tr('Entenda o pedido', 'Understand the request'))}
+      ${lesson.craft ? modelQuestion(lesson.craft, work, 'craftChoice', tr('Observe as escolhas de escrita', 'Notice the writer’s choices')) : ''}
     </section>
     <section class="panel">
       <h2>${tr('Escreva e revise', 'Write and revise')}</h2>
@@ -84,6 +96,9 @@ function lessonPage(lesson, work, unit) {
       ${editor('draft', tr('Primeira versão', 'First draft'), work)}
       <details><summary>${tr('Revisão guiada e exemplo', 'Revision guidance and example')}</summary>
       <div lang="${prefs.target}"><p>${lesson.feedback}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.revision}</p></div></details>
+      ${lesson.checklist ? `<fieldset class="diagnostic-item"><legend>${tr('Lista de revisão do e-mail', 'Email revision checklist')}</legend>
+        ${lesson.checklist.map((item, index) => `<label lang="${prefs.target}"><input type="checkbox" data-field="check${index}" ${work[`check${index}`] ? 'checked' : ''}><span>${item}</span></label>`).join('')}
+      </fieldset>` : ''}
       ${editor('revision', tr('Versão revisada', 'Revised draft'), work)}
       ${editor('reflection', tr('O que mudou e por quê?', 'What changed and why?'), work)}
       <details><summary>${tr('Desafio extra', 'Extension challenge')}</summary><p lang="${prefs.target}">${lesson.extension}</p></details>
@@ -129,6 +144,7 @@ function progress(lesson, work, unit) {
     </nav>
     <h2 lang="${prefs.target}">${lesson.title}</h2>
     <p>${tr('Idioma e contexto da prática', 'Practice language and context')} · ${prefs.target === 'en' ? 'English' : 'Português (Brasil)'} · ${prefs.context === 'teen' ? tr('Adolescente', 'Teen') : tr('Adulto', 'Adult')}</p>
+    ${lesson.craft ? `<p>${tr('Perguntas sobre o modelo respondidas', 'Model questions answered')} · ${[work.choice, work.craftChoice].filter(Number.isInteger).length}/2</p>` : ''}
     <ul>${entries.map(([key, label]) => `<li>${label} · ${work[key]?.trim() ? tr('Salvo', 'Saved') : tr('Pendente', 'Pending')}</li>`).join('')}</ul>
     <p>${tr('O registro mostra as etapas realizadas. O texto pode ser exportado para avaliação docente.', 'This records your activity. Export your writing for teacher assessment.')}</p>
     <div class="actions">${button(workshopRoute('lesson', unit), tr('Voltar à lição', 'Return to lesson'), true)}
@@ -142,9 +158,11 @@ function printPage(lesson, guide, unit) {
     <h1>${guide ? tr('Guia docente', 'Teacher guide') : tr('Folha de atividades', 'Worksheet')}</h1>
     <section class="panel" lang="${prefs.target}">
       <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
-      <p>${lesson.question}</p>
-      ${guide ? `<p>${lesson.options[lesson.answer]} · ${lesson.responses[lesson.answer]}</p><p>${lesson.worked}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.feedback}</p>` :
-        `<p>${lesson.options.join(' · ')}</p><p>${lesson.prompts[prefs.context]}</p>${lesson.plan ? `<p>${lesson.plan}</p><div class="print-space plan-space"></div>` : ''}<div class="print-space"></div><p>${lesson.revision}</p><div class="print-space"></div>`}
+      ${[lesson, lesson.craft].filter(Boolean).map(question => `<p>${question.question}</p>
+        <p>${guide ? `${question.options[question.answer]} · ${question.responses[question.answer]}` : question.options.join(' · ')}</p>`).join('')}
+      ${guide ? `<p>${lesson.worked}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.feedback}</p>` :
+        `<p>${lesson.prompts[prefs.context]}</p>${lesson.plan ? `<p>${lesson.plan}</p><div class="print-space plan-space"></div>` : ''}<div class="print-space"></div><p>${lesson.revision}</p><div class="print-space"></div>`}
+      ${lesson.checklist ? `<ul>${lesson.checklist.map(item => `<li>${item}</li>`).join('')}</ul>` : ''}
     </section>
     <div class="actions no-print">${button(workshopRoute('lesson', unit), tr('Voltar à lição', 'Return to lesson'), true)}<button type="button" id="print">${tr('Imprimir em A4', 'Print on A4')}</button></div>
   </article>`
@@ -292,18 +310,22 @@ function render() {
   })
   app.querySelectorAll('[data-field]').forEach(input => {
     input.addEventListener('input', () => {
-      work[input.dataset.field] = input.value
+      work[input.dataset.field] = input.type === 'checkbox' ? input.checked : input.value
       save(key, work)
       updateComparison()
     })
   })
-  const options = app.querySelectorAll('[data-option]')
-  options.forEach(option => option.addEventListener('click', () => {
-    work.choice = Number(option.dataset.option)
-    save(key, work)
-    options.forEach(item => item.setAttribute('aria-pressed', item === option))
-    document.querySelector('#response').textContent = lesson.responses[work.choice]
-  }))
+  app.querySelectorAll('[data-question]').forEach(group => {
+    const field = group.dataset.question
+    const question = field === 'choice' ? lesson : lesson.craft
+    const options = group.querySelectorAll('[data-option]')
+    options.forEach(option => option.addEventListener('click', () => {
+      work[field] = Number(option.dataset.option)
+      save(key, work)
+      options.forEach(item => item.setAttribute('aria-pressed', item === option))
+      group.querySelector('[role="status"]').textContent = question.responses[work[field]]
+    }))
+  })
   const comparison = app.querySelector('#comparison')
   function updateComparison() {
     if (!comparison) return

@@ -24,3 +24,9 @@ The homepage links to a bilingual writing diagnostic. Learners save a short writ
 ## Topic sentences and paragraph writing
 
 Open the expanded paragraph module from the workshop card or the original paragraph lesson. The module includes Foundation and Intermediate annotated models, guided exercises, revision, and a separate independent prompt in each practice language. Module answers and drafts are saved by practice language and context in the current browser.
+
+## Practical writing
+
+The Practical Writing workshop starts with an English and Brazilian Portuguese lesson on formal request emails. It includes an annotated model, separate comprehension and craft questions, teen and adult prompts, and a saved plan and revision checklist. The independent prompt, worksheet, and teacher guide are available from the lesson.
+
+**Curriculum follow-up:** When the lower-proficiency writing books arrive, review the level and scaffolding of the formal email lesson in both languages. Check whether learners first need shorter lessons on writing a subject line, turning a need into a polite request, and giving a reply deadline. Use original examples and review any proposed CEFR alignment separately.
