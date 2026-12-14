@@ -169,25 +169,31 @@ export const proposal = {
     audience: 'A community workshop committee', purpose: 'Recommend a trial that widens access.',
     explanation: 'Make the decision and criteria clear. Compare realistic options, consider a credible objection, and specify who should do what next.',
     facts: 'Fictional brief. One supervisor and six benches are available on Wednesday evenings. Existing members currently use four benches. Beginners have asked for a quieter session.',
-    model: `Proposal: An evening trial for beginners
+    model: `Proposal report: An evening trial for beginners
 
+Purpose and scope
+This report compares two ways of giving beginners access to the workshop on Wednesdays within current staffing limits.
+
+Recommended option
 The committee should reserve two Wednesday benches for beginners for four weeks. A dedicated beginners’ evening would allow focused instruction, but would displace existing members or require another supervisor. Reserving two benches uses the capacity already available.
 
+Staffing and access
 The supervisor could run a short induction at the start of the evening, after which beginners would work on one simple project. To avoid overloading the supervisor, the bookings should be capped at two new participants per session.
 
-At the end of the trial, the committee should review bookings, ask participants whether they could work independently, and check whether existing members lost access. If demand exceeds the available capacity, the committee can use that evidence to decide whether another session is warranted.`,
+Conclusion and evaluation
+The committee should approve a four-week trial. At the end, it should review bookings, ask participants whether they could work independently, and check whether existing members lost access. If demand exceeds the available capacity, the committee can use that evidence to decide whether another session is warranted.`,
     question: 'What is the recommended first step?',
     options: ['Reserve two benches for a four-week trial', 'Create a full beginners’ evening immediately'],
     answer: 0, responses: ['Yes. The recommendation uses the existing capacity.', 'A dedicated evening is considered, but it raises staffing and access problems.'],
-    hint: 'Look at the first sentence after the heading.',
+    hint: 'Look under Recommended option.',
     craft: {
       question: 'Why check whether existing members lost access?',
       options: ['To evaluate a trade-off alongside the benefit for beginners', 'To estimate the cost of new equipment'],
       answer: 0, responses: ['Yes. A successful trial should help beginners without unnecessarily excluding existing members.', 'The measure concerns access, not the equipment budget.'],
       hint: 'Which two groups could be affected by the same decision?',
     },
-    worked: 'The recommendation comes first. The writer compares options using staff and bench capacity, then turns an objection into a booking limit. The evaluation criteria make the decision reversible.',
-    plan: 'List options, two decision criteria, a credible objection, your recommendation, and a measure of success.',
+    worked: 'The introduction identifies the decision. The body compares the options and explains how the booking limit protects access. The conclusion asks for approval and specifies how to evaluate the trial.',
+    plan: 'Outline the decision in an introduction. Compare options under descriptive subheadings. In the conclusion, name the action to approve and how to evaluate it.',
     prompts: {
       teen: 'Propose how a school club should use two weekly lunchtime slots. New members want coaching, while current members need rehearsal time. One teacher can supervise and the room holds twelve.',
       adult: 'Propose how a public library should introduce digital help. It can offer one staff hour a week and has three public computers. Compare individual appointments with a small group session.',
@@ -208,25 +214,31 @@ At the end of the trial, the committee should review bookings, ask participants 
     audience: 'O conselho de uma biblioteca comunitária', purpose: 'Escolher como ampliar o horário de atendimento.',
     explanation: 'Apresente a decisão e os critérios. Compare alternativas viáveis, trate de uma objeção e indique quem deve agir, como e com que objetivo.',
     facts: 'Situação fictícia. A biblioteca dispõe de duas horas extras de atendimento por semana. Jovens pediram um horário após a aula e moradores trabalham aos sábados pela manhã.',
-    model: `Proposta de horário experimental para a biblioteca
+    model: `Relatório de proposta: horário experimental para a biblioteca
 
+Finalidade
+Este relatório compara duas formas de ampliar o horário de atendimento com os recursos disponíveis.
+
+Horário recomendado e justificativa
 Sugiro usar as duas horas extras na quarta-feira à tarde durante um mês. Abrir no sábado também atenderia parte do bairro, mas a equipe não teria apoio dos voluntários nesse turno. Na quarta, dois voluntários já estão disponíveis para orientar os visitantes.
 
+Acesso e acompanhamento
 O horário de quarta pode deixar de fora moradores que trabalham até mais tarde. Para conhecer essa demanda, a equipe pode registrar pedidos de horário alternativo durante o período de teste, inclusive por telefone.
 
-Ao final do mês, o conselho deve avaliar o número de empréstimos e de novos visitantes e comparar esses dados com os pedidos de sábado. Assim, poderá decidir se mantém a quarta-feira ou se busca apoio para oferecer outro horário.`,
+Conclusão e encaminhamento
+Recomendo aprovar um mês de teste na quarta-feira. Ao final do mês, o conselho deve avaliar o número de empréstimos e de novos visitantes e comparar esses dados com os pedidos de sábado. Assim, poderá decidir se mantém a quarta-feira ou se busca apoio para oferecer outro horário.`,
     question: 'Qual ação o texto propõe inicialmente?',
     options: ['Testar duas horas a mais na quarta-feira durante um mês', 'Abrir aos sábados de forma permanente'],
     answer: 0, responses: ['Isso. O teste usa o apoio disponível e tem prazo definido.', 'O sábado aparece como alternativa que ainda exige apoio.'],
-    hint: 'Localize a sugestão no início do texto.',
+    hint: 'Leia a seção Horário recomendado e justificativa.',
     craft: {
       question: 'Para que registrar os pedidos de horário alternativo?',
       options: ['Para considerar quem talvez não consiga participar do teste', 'Para contar esses pedidos como empréstimos'],
       answer: 0, responses: ['Isso. Os pedidos ajudam a avaliar uma demanda que os empréstimos sozinhos não mostram.', 'As duas informações respondem a perguntas diferentes.'],
       hint: 'Pense no que os números do atendimento de quarta deixariam de mostrar.',
     },
-    worked: 'A proposta compara alternativas pelo apoio disponível e pelo acesso. A objeção leva a uma forma de coletar dados. O encerramento relaciona os dados à decisão seguinte.',
-    plan: 'Anote as alternativas, os critérios, uma objeção, a ação recomendada e como avaliar o resultado.',
+    worked: 'A introdução identifica a decisão. O desenvolvimento compara alternativas pelo apoio disponível e pelo acesso. A conclusão pede a aprovação do teste e indica os dados que orientarão a decisão seguinte.',
+    plan: 'Apresente a decisão na introdução. Compare alternativas em seções com subtítulos. Na conclusão, indique a ação que pede aprovação e como avaliar o resultado.',
     prompts: {
       teen: 'Proponha ao grêmio como usar dois intervalos por semana para acolher novos integrantes e manter os ensaios. Há uma professora disponível e a sala comporta doze pessoas.',
       adult: 'Proponha ao centro comunitário uma forma de oferecer orientação digital. Há três computadores e uma hora semanal de atendimento. Compare atendimento individual e em pequenos grupos.',

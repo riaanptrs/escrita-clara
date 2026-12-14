@@ -1,3 +1,4 @@
+import { genreGuides } from './genre-guides.js'
 import { workshopPractice } from './workshop-practice.js'
 import { lessons } from './lessons.js'
 import { paragraph, text } from './pilot-lessons.js'
@@ -7,7 +8,7 @@ import { requestEmail } from './practical-lessons.js'
 import { essay, article } from './argument-lessons.js'
 import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=guided-practice-1'
 import { examGroups } from './exam-content.js'
-import { complaint, review, proposal } from './genre-lessons.js'
+import { complaint, review, proposal } from './genre-lessons.js?v=genre-guide-1'
 
 const workshops = {
   sentence: { lessons, name: ['Frases', 'Sentences'] },
@@ -131,6 +132,21 @@ function lessonScaffold(practice, work) {
   </section>`
 }
 
+function genreGuide(unit, printable = false) {
+  const guide = genreGuides[unit]?.[prefs.target]
+  if (!guide) return ''
+  return `<section class="panel" lang="${prefs.target}">
+    <h2 id="lesson-genre" tabindex="-1">${guide.title}</h2>
+    <p>${guide.definition}</p>
+    <h3 lang="${prefs.ui}">${tr('Como organizar o texto', 'How to organise the text')}</h3>
+    <ol>${guide.structure.map(([label, note]) => `<li><strong>${label}</strong><br>${note}</li>`).join('')}</ol>
+    ${printable ? '' : `<details><summary lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</summary>`}
+    ${printable ? `<h3 lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</h3>` : ''}
+    <dl>${guide.language.map(([label, example]) => `<dt><strong>${label}</strong></dt><dd>${example}</dd>`).join('')}</dl>
+    ${printable ? '' : '</details>'}
+  </section>`
+}
+
 function lessonPage(lesson, work, unit) {
   const practice = workshopPractice[unit][prefs.target]
   return `<article class="page">
@@ -140,11 +156,13 @@ function lessonPage(lesson, work, unit) {
     ${practiceSettings()}
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     ${stepNav([
+      ...(genreGuides[unit] ? [['lesson-genre', tr('O gênero', 'The genre')]] : []),
       ['lesson-model', tr('Modelo', 'Model')], ['lesson-practice', tr('Prática guiada', 'Guided practice')],
       ['lesson-controlled', tr('Prática controlada', 'Controlled practice')],
       ['lesson-supported', tr('Escrita com apoio', 'Supported writing')],
       ['lesson-draft', tr('Rascunho', 'Draft')], ['lesson-revision', tr('Revisão', 'Revision')],
     ])}
+    ${genreGuide(unit)}
     <section class="panel">
       <h2 id="lesson-model" tabindex="-1">${tr('Leia o modelo', 'Read the model')}</h2>
       <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
@@ -280,6 +298,7 @@ function printPage(lesson, guide, unit) {
   const practice = workshopPractice[unit][prefs.target]
   return `<article class="page">
     <h1>${guide ? tr('Guia docente', 'Teacher guide') : tr('Folha de atividades', 'Worksheet')}</h1>
+    ${genreGuide(unit, true)}
     <section class="panel" lang="${prefs.target}">
       <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
       ${[lesson, lesson.craft].filter(Boolean).map(question => `<p>${question.question}</p>
