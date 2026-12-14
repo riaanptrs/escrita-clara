@@ -4,6 +4,18 @@ import { examGroups, examTasks } from './exam-content.js'
 
 export const getExamTask = id => Object.hasOwn(examTasks, id) ? examTasks[id] : null
 
+const skillLinks = {
+  IELTS: [
+    ['compare-views', 'Compare pontos de vista', 'Compare two views'],
+    ['problem-solutions', 'Avalie soluções', 'Evaluate solutions'],
+    ['findings-report', 'Explique dados e limites', 'Explain findings and limitations'],
+  ],
+  'TOEFL iBT': [
+    ['service-update', 'Escreva um aviso claro', 'Write a clear service update'],
+    ['compare-views', 'Compare pontos de vista', 'Compare two views'],
+  ],
+}
+
 export function examIndex(tr, button) {
   return `<article class="page">
     <h1>${tr('Preparação para exames de inglês', 'English exam writing')}</h1>
@@ -14,6 +26,9 @@ export function examIndex(tr, button) {
       <ul class="exam-links">${group.tasks.map(id => `<li>
         ${button(`exams/${id}`, `<span lang="en">${examTasks[id].title}</span>`, true)}
         <span>${tr(...examTasks[id].skill)}</span></li>`).join('')}</ul>
+      <h3>${tr('Habilidades para praticar', 'Related writing skills')}</h3>
+      <ul>${skillLinks[group.title].map(([id, pt, en]) =>
+        `<li><a href="#lesson/${id}/en">${tr(pt, en)}</a></li>`).join('')}</ul>
       <p class="muted">${tr('Formato oficial', 'Official format')} · ${group.links.map(([name, url]) => `<a href="${url}" lang="en">${name}</a>`).join(' · ')}</p>
     </section>`).join('')}
   </article>`

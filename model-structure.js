@@ -73,10 +73,10 @@ const structures = {
   ],
 }
 
-export function modelStructure(id, tr, { locale, intermediate = false } = {}) {
+export function modelStructure(id, tr, { locale, intermediate = false, parts: explicitParts } = {}) {
   const guide = genreGuides[id]?.[locale]
   const isEnglish = locale ? locale === 'en' : tr(false, true)
-  const parts = guide?.structure ?? structures[intermediate ? 'paragraph-intermediate' : id]
+  const parts = explicitParts ?? guide?.structure ?? structures[intermediate ? 'paragraph-intermediate' : id]
     .map(([ptLabel, enLabel, ptText, enText]) => isEnglish ? [enLabel, enText] : [ptLabel, ptText])
   const heading = tr('Estrutura do modelo', 'Model structure')
   const language = locale ?? (isEnglish ? 'en' : 'pt-BR')

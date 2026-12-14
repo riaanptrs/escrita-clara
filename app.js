@@ -1,4 +1,5 @@
-import { modelStructure } from './model-structure.js'
+import { evansLessons } from './evans-lessons.js'
+import { modelStructure } from './model-structure.js?v=writing-genres-1'
 import { genreGuides } from './genre-guides.js'
 import { workshopPractice } from './workshop-practice.js'
 import { lessons } from './lessons.js'
@@ -7,7 +8,7 @@ import { diagnostics, recommendWorkshop } from './diagnostic.js'
 import { paragraphPage, bindParagraph } from './paragraph-module.js?v=model-structure-1'
 import { requestEmail } from './practical-lessons.js'
 import { essay, article } from './argument-lessons.js'
-import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=model-structure-1'
+import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=writing-genres-1'
 import { examGroups } from './exam-content.js'
 import { complaint, review, proposal } from './genre-lessons.js?v=genre-guide-1'
 
@@ -22,6 +23,9 @@ const workshops = {
   essay: { lessons: essay, name: ['Redação argumentativa', 'Argumentative essays'] },
   article: { lessons: article, name: ['Artigos de opinião', 'Opinion articles'] },
 }
+
+Object.assign(workshops, Object.fromEntries(Object.entries(evansLessons).map(([id, lessons]) =>
+  [id, { lessons, name: [lessons['pt-BR'].title, lessons.en.title] }])))
 
 const workshopRoute = (page, unit) => unit === 'sentence' ? page : `${page}/${unit}`
 
@@ -39,6 +43,8 @@ const prefs = {
   get target() { return this.practiceOverride ?? this.ui },
 }
 const tr = (pt, en) => prefs.ui === 'en' ? en : pt
+const practiceFor = unit => workshopPractice[unit]?.[prefs.target] ?? evansLessons[unit][prefs.target].practice
+const guideFor = unit => genreGuides[unit]?.[prefs.target] ?? evansLessons[unit]?.[prefs.target].genre
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char])
@@ -86,6 +92,9 @@ function home() {
         ${workshop('✉', tr('Correspondência', 'Correspondence'), tr('Faça pedidos precisos e escreva para um destinatário específico.', 'Make precise requests and write for a specific recipient.'), lessonLink('lesson/practical', requestEmail[prefs.target]) + lessonLink('lesson/complaint', complaint[prefs.target]))}
         ${workshop('§', tr('Redação e artigos', 'Essays and articles'), tr('Defenda uma tese e escreva para públicos diferentes.', 'Defend a position and write for different audiences.'), lessonLink('lesson/essay', essay[prefs.target]) + lessonLink('lesson/article', article[prefs.target]))}
         ${workshop('↗', tr('Resenhas e propostas', 'Reviews and proposals'), tr('Avalie uma experiência e recomende uma ação viável.', 'Evaluate an experience and recommend a feasible action.'), lessonLink('lesson/review', review[prefs.target]) + lessonLink('lesson/proposal', proposal[prefs.target]))}
+        ${workshop('±', tr('Discussão e soluções', 'Discussion and solutions'), tr('Compare posições e avalie medidas viáveis.', 'Compare views and evaluate workable solutions.'), lessonLink('lesson/compare-views', evansLessons['compare-views'][prefs.target]) + lessonLink('lesson/problem-solutions', evansLessons['problem-solutions'][prefs.target]))}
+        ${workshop('▤', tr('Relatórios e registros', 'Reports and records'), tr('Apresente resultados e organize fatos verificáveis.', 'Summarise findings and record verifiable events.'), lessonLink('lesson/findings-report', evansLessons['findings-report'][prefs.target]) + lessonLink('lesson/incident-account', evansLessons['incident-account'][prefs.target]))}
+        ${workshop('↪', tr('Candidaturas e avisos', 'Applications and updates'), tr('Mostre sua experiência ou oriente quem precisa agir.', 'Show relevant experience or tell readers what to do next.'), lessonLink('lesson/application', evansLessons.application[prefs.target]) + lessonLink('lesson/service-update', evansLessons['service-update'][prefs.target]))}
       </div>
     </section>
     <section class="workshops" aria-labelledby="exams-title">
@@ -134,21 +143,22 @@ function lessonScaffold(practice, work) {
 }
 
 function genreGuide(unit, printable = false) {
-  const guide = genreGuides[unit]?.[prefs.target]
+  const guide = guideFor(unit)
   if (!guide) return ''
+  const language = guide.language ?? practiceFor(unit).steps.map(([label, , starter]) => [label, starter])
   return `<section class="panel" lang="${prefs.target}">
-    <h2 id="lesson-genre" tabindex="-1">${guide.title}</h2>
+    <h2 id="lesson-genre" tabindex="-1"><span lang="${guide.title ? prefs.target : prefs.ui}">${guide.title ?? tr('O que é este gênero?', 'What kind of text is this?')}</span></h2>
     <p>${guide.definition}</p>
-    ${modelStructure(unit, tr, { locale: prefs.target })}
+    ${modelStructure(unit, tr, { locale: prefs.target, parts: guide.structure })}
     ${printable ? '' : `<details><summary lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</summary>`}
     ${printable ? `<h3 lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</h3>` : ''}
-    <dl>${guide.language.map(([label, example]) => `<dt><strong>${label}</strong></dt><dd>${example}</dd>`).join('')}</dl>
+    <dl>${language.map(([label, example]) => `<dt><strong>${label}</strong></dt><dd>${example}</dd>`).join('')}</dl>
     ${printable ? '' : '</details>'}
   </section>`
 }
 
 function lessonPage(lesson, work, unit) {
-  const practice = workshopPractice[unit][prefs.target]
+  const practice = practiceFor(unit)
   return `<article class="page">
     <p class="eyebrow">${tr(...workshops[unit].name)} · <span lang="${prefs.target}">${lesson.level}</span></p>
     <h1 lang="${prefs.target}">${lesson.title}</h1>
@@ -156,7 +166,7 @@ function lessonPage(lesson, work, unit) {
     ${practiceSettings()}
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     ${stepNav([
-      ...(genreGuides[unit] ? [['lesson-genre', tr('O gênero', 'The genre')]] : []),
+      ...(guideFor(unit) ? [['lesson-genre', tr('O gênero', 'The genre')]] : []),
       ['lesson-model', tr('Modelo', 'Model')], ['lesson-practice', tr('Prática guiada', 'Guided practice')],
       ['lesson-controlled', tr('Prática controlada', 'Controlled practice')],
       ['lesson-supported', tr('Escrita com apoio', 'Supported writing')],
@@ -166,7 +176,7 @@ function lessonPage(lesson, work, unit) {
     <section class="panel">
       <h2 id="lesson-model" tabindex="-1">${tr('Leia o modelo', 'Read the model')}</h2>
       <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p>
-      ${genreGuides[unit] ? '' : modelStructure(unit, tr, { locale: prefs.target })}
+      ${guideFor(unit) ? '' : modelStructure(unit, tr, { locale: prefs.target })}
       <blockquote>${lesson.model}</blockquote>
         ${lesson.craft ? `<details><summary lang="${prefs.ui}">${tr('Ver anotações do modelo', 'See model annotations')}</summary><p>${lesson.worked}</p></details>` : `<p>${lesson.worked}</p>`}</div>
       <label class="model-check"><input type="checkbox" data-field="modelRead" ${work.modelRead ? 'checked' : ''}>
@@ -231,7 +241,7 @@ function independent(lesson, work, unit) {
 
 function progress(lesson, work, unit) {
   const entries = Object.entries({
-    ...Object.fromEntries(workshopPractice[unit][prefs.target].steps.map(([label], index) =>
+    ...Object.fromEntries(practiceFor(unit).steps.map(([label], index) =>
       [`supported-${index}`, `${tr('Escrita com apoio', 'Supported writing')} · ${label}`])),
     ...(lesson.plan ? { plan: tr('Plano', 'Plan') } : {}),
     draft: tr('Primeira versão', 'First draft'), revision: tr('Revisão', 'Revision'),
@@ -297,13 +307,13 @@ function learningProgress() {
 }
 
 function printPage(lesson, guide, unit) {
-  const practice = workshopPractice[unit][prefs.target]
+  const practice = practiceFor(unit)
   return `<article class="page">
     <h1>${guide ? tr('Guia docente', 'Teacher guide') : tr('Folha de atividades', 'Worksheet')}</h1>
     ${genreGuide(unit, true)}
     <section class="panel" lang="${prefs.target}">
       <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p>
-      ${genreGuides[unit] ? '' : modelStructure(unit, tr, { locale: prefs.target })}
+      ${guideFor(unit) ? '' : modelStructure(unit, tr, { locale: prefs.target })}
       <blockquote>${lesson.model}</blockquote>
       ${[lesson, lesson.craft].filter(Boolean).map(question => `<p>${question.question}</p>
         <p>${guide ? `${question.options[question.answer]} · ${question.responses[question.answer]}` : question.options.join(' · ')}</p>`).join('')}
@@ -502,7 +512,7 @@ function render() {
   app.querySelectorAll('[data-question]').forEach(group => {
     const field = group.dataset.question
     const question = field === 'choice' ? lesson : field === 'craftChoice' ? lesson.craft :
-      workshopPractice[unit][prefs.target].controlled[Number(field.split('-')[1])]
+      practiceFor(unit).controlled[Number(field.split('-')[1])]
     const options = group.querySelectorAll('[data-option]')
     options.forEach(option => option.addEventListener('click', () => {
       work[field] = Number(option.dataset.option)
