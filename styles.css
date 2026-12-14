@@ -110,3 +110,6 @@ button:disabled{opacity:.45;cursor:default}
 .model-structure ol{padding-inline-start:1.4em;margin-block:8px 14px}
 .model-structure li+li{margin-top:8px}
 @media print{.model-structure{background:white;break-inside:avoid}}
+.connector-reference dt{margin-top:12px}
+.connector-reference dd{margin:4px 0 12px;padding:0 0 4px 12px;border-left:2px solid var(--line)}
+.connector-reference dd p{margin:4px 0}

@@ -46,3 +46,5 @@ The homepage groups lessons into writing foundations, genres, and exam preparati
 ## Lesson practice sequence
 
 Workshop lessons move from a model and comprehension questions to controlled decisions with feedback, sentence-by-sentence writing with optional starters, and a full task in a new situation. Independent practice uses a fresh prompt without sentence starters. The paragraph module uses selection and ordering before guided construction. IELTS and TOEFL writing use the same progression with English task material and bilingual guidance, and TOEFL sentence practice moves from a worked example to phrase-order exercises with progressively less help.
+
+The sentence workshop includes an advanced connector reference, controlled checks on meaning and punctuation, and a supported rewrite and independent challenge. It adapts the functional categories in Virginia Evans's *Successful Writing Proficiency* appendix (printed pp. 158–159) and the connector-revision work in Unit 6c, using original examples in both languages.

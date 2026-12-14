@@ -1,3 +1,4 @@
+import { connectorPractice } from './connector-practice.js'
 import { admissionsLessons } from './admissions-lessons.js'
 import { admissionsPage } from './admissions-page.js'
 import { evansLessons } from './evans-lessons.js'
@@ -160,6 +161,28 @@ function genreGuide(unit, printable = false) {
   </section>`
 }
 
+function connectorSection(work, printMode) {
+  const content = connectorPractice[prefs.target]
+  return `<section class="panel" lang="${prefs.target}">
+    <h2 id="lesson-connectors" tabindex="-1">${content.title}</h2>
+    <p>${content.intro}</p>
+    <dl class="connector-reference">${content.rows.map(([relation, forms, example, note]) =>
+      `<dt><strong>${relation}</strong> · ${forms}</dt><dd><p>${example}</p><p>${note}</p></dd>`).join('')}</dl>
+    <h3 lang="${prefs.ui}">${tr('Escolha e confira', 'Choose and check')}</h3>
+    ${content.choices.map((question, index) => printMode
+      ? `<p>${question.question}</p><p>${printMode === 'guide' ? question.options[question.answer] + ' · ' + question.responses[question.answer] : question.options.join(' · ')}</p>`
+      : modelQuestion(question, work, `connector-choice-${index}`)).join('')}
+    <h3 lang="${prefs.ui}">${tr('Reescreva com apoio', 'Rewrite with support')}</h3>
+    <p>${content.task}</p>
+    ${printMode ? `<p>${content.starter}</p>${printMode === 'guide' ? `<blockquote>${content.sample}</blockquote>` : '<div class="print-space"></div>'}`
+      : `<details><summary lang="${prefs.ui}">${tr('Ver início de frase', 'Show sentence starter')}</summary><p>${content.starter}</p></details>
+        ${editor('connector-draft', tr('Seu aviso', 'Your update'), work)}
+        <details><summary lang="${prefs.ui}">${tr('Compare com uma resposta possível', 'Compare with one possible response')}</summary>
+        <blockquote>${content.sample}</blockquote></details>`}
+    <p>${content.check}</p>
+  </section>`
+}
+
 function lessonPage(lesson, work, unit) {
   const practice = practiceFor(unit)
   return `<article class="page">
@@ -173,6 +196,7 @@ function lessonPage(lesson, work, unit) {
       ['lesson-model', tr('Modelo', 'Model')], ['lesson-practice', tr('Prática guiada', 'Guided practice')],
       ['lesson-controlled', tr('Prática controlada', 'Controlled practice')],
       ['lesson-supported', tr('Escrita com apoio', 'Supported writing')],
+      ...(unit === 'sentence' ? [['lesson-connectors', tr('Conectores avançados', 'Advanced connectors')]] : []),
       ['lesson-draft', tr('Rascunho', 'Draft')], ['lesson-revision', tr('Revisão', 'Revision')],
     ])}
     ${genreGuide(unit)}
@@ -191,6 +215,7 @@ function lessonPage(lesson, work, unit) {
       ${lesson.craft ? modelQuestion(lesson.craft, work, 'craftChoice', tr('Observe as escolhas de escrita', 'Notice the writer’s choices')) : ''}
     </section>
     ${lessonScaffold(practice, work)}
+    ${unit === 'sentence' ? connectorSection(work) : ''}
     <section class="panel">
       <h2 id="lesson-draft" tabindex="-1">${tr('Planeje e escreva em uma nova situação', 'Plan and write in a new situation')}</h2>
       ${practice.next ? `<p lang="${prefs.target}">${practice.next}</p>` : ''}
@@ -239,6 +264,8 @@ function independent(lesson, work, unit) {
   return `<article class="page"><h1>${tr('Prática independente', 'Independent practice')}</h1>
     <section class="panel"><p lang="${prefs.target}">${lesson.transfer}</p>
     ${editor('transfer', tr('Seu texto', 'Your writing'), work)}
+    ${unit === 'sentence' ? `<h2>${tr('Desafio de conectores', 'Connector challenge')}</h2><p lang="${prefs.target}">${connectorPractice[prefs.target].transfer}</p>
+      ${editor('connector-transfer', tr('Sua resposta ao desafio', 'Your challenge response'), work)}` : ''}
     ${button(workshopRoute('progress', unit), tr('Ver meu progresso', 'View my progress'))}</section></article>`
 }
 
@@ -247,6 +274,7 @@ function progress(lesson, work, unit) {
     ...Object.fromEntries(practiceFor(unit).steps.map(([label], index) =>
       [`supported-${index}`, `${tr('Escrita com apoio', 'Supported writing')} · ${label}`])),
     ...(lesson.plan ? { plan: tr('Plano', 'Plan') } : {}),
+    ...(unit === 'sentence' ? { 'connector-draft': tr('Reescrita com conectores', 'Connector rewrite'), 'connector-transfer': tr('Desafio de conectores', 'Connector challenge') } : {}),
     draft: tr('Primeira versão', 'First draft'), revision: tr('Revisão', 'Revision'),
     reflection: tr('Reflexão', 'Reflection'), transfer: tr('Prática independente', 'Independent practice'),
   })
@@ -330,6 +358,7 @@ function printPage(lesson, guide, unit) {
         `<p>${lesson.prompts[prefs.context]}</p>${lesson.plan ? `<p>${lesson.plan}</p><div class="print-space plan-space"></div>` : ''}<div class="print-space"></div><p>${lesson.revision}</p><div class="print-space"></div>`}
       ${lesson.checklist ? `<ul>${lesson.checklist.map(item => `<li>${item}</li>`).join('')}</ul>` : ''}
     </section>
+    ${unit === 'sentence' ? connectorSection(null, guide ? 'guide' : 'worksheet') : ''}
     <div class="actions no-print">${button(workshopRoute('lesson', unit), tr('Voltar à lição', 'Return to lesson'), true)}<button type="button" id="print">${tr('Imprimir em A4', 'Print on A4')}</button></div>
   </article>`
 }
@@ -516,6 +545,7 @@ function render() {
   app.querySelectorAll('[data-question]').forEach(group => {
     const field = group.dataset.question
     const question = field === 'choice' ? lesson : field === 'craftChoice' ? lesson.craft :
+      field.startsWith('connector-choice-') ? connectorPractice[prefs.target].choices[Number(field.split('-').at(-1))] :
       practiceFor(unit).controlled[Number(field.split('-')[1])]
     const options = group.querySelectorAll('[data-option]')
     options.forEach(option => option.addEventListener('click', () => {
