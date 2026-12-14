@@ -60,7 +60,13 @@ export function paragraphPage({ target, context, settings, work, tr, safe, butto
     <section class="panel">
       <h2 id="paragraph-drafting" tabindex="-1">${tr('C. Construa um parágrafo', 'C. Build a paragraph')}</h2>
       <p lang="${target}">${content.prompts[context]}</p>
-      <div lang="${target}">${content.fields.map((label, index) => field(`sentence${index}`, label, true)).join('')}</div>
+      <div lang="${target}">${content.fields.map((label, index) => {
+        const starters = target === 'pt-BR'
+          ? ['Proponho …', 'Hoje, …', 'Isso importa porque …', 'Por exemplo, …', 'Com essa mudança, …']
+          : ['I recommend …', 'At present, …', 'This matters because …', 'For example, …', 'With this change, …']
+        return `<details><summary lang="${document.documentElement.lang}">${tr('Ver início de frase', 'Show sentence starter')} · <span lang="${target}">${label}</span></summary><p>${starters[index]}</p></details>
+          ${field(`sentence${index}`, label, true)}`
+      }).join('')}</div>
     </section>
     <section class="panel">
       <h2>${tr('F. Amplie um parágrafo pouco desenvolvido', 'F. Expand an underdeveloped paragraph')}</h2>

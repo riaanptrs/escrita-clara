@@ -1,3 +1,4 @@
+import { examPractice } from './exam-practice-content.js'
 import { examGroups, examTasks } from './exam-content.js'
 
 export const getExamTask = id => Object.hasOwn(examTasks, id) ? examTasks[id] : null
@@ -35,20 +36,28 @@ function wordStatus(task, value, tr) {
 
 export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
   const task = getExamTask(id)
+  const practice = examPractice[id]
   const field = (key, label, showCount = false) => `<label for="exam-${key}">${label}</label>
     <textarea id="exam-${key}" lang="en" data-exam-field="${key}">${safe(work[key])}</textarea>
     ${showCount ? `<p class="muted" data-word-count="${key}">${wordStatus(task, work[key], tr)}</p>` : ''}`
   const prompt = `<p class="exam-prompt" lang="en">${independent ? task.transfer : task.prompt}</p>
     ${dataTable(independent ? task.transferTable : task.table)}`
 
-  return `<article class="page" id="exam-task">
+  return `<article class="page" id="exam-task" data-exam-id="${id}">
     ${button('exams', tr('Todos os exames', 'All exam tasks'), true)}
     <h1 lang="en">${task.title}</h1>
     ${independent ? `<p>${tr('Prática independente', 'Independent practice')}</p>` : `<p>${tr(...task.guidance)}</p>`}
     ${!independent && !task.sentences ? stepNav([
-      ['exam-model', tr('Modelo', 'Model')], ['exam-drafting', tr('Rascunho e revisão', 'Draft and revision')],
+      ['exam-model', tr('Modelo', 'Model')],
+      ['exam-controlled', tr('Prática controlada', 'Controlled practice')],
+      ['exam-supported', tr('Escrita com apoio', 'Supported writing')],
+      ['exam-drafting', tr('Rascunho e revisão', 'Draft and revision')],
     ]) : ''}
-    ${task.sentences ? sentencePractice(task, work, independent, tr, safe) : independent ? `<section class="panel">
+    ${task.sentences ? `${independent ? '' : `<section class="panel">
+      <h2>${tr('Leia o modelo', 'Read the model')}</h2>
+      <blockquote lang="en">Where does the bus stop?</blockquote>
+      <p>${tr('Observe a ordem: palavra interrogativa, auxiliar, sujeito e verbo principal.', 'Notice the order: question word, auxiliary, subject, then main verb.')}</p>
+    </section>`}${sentencePractice(task, work, independent, tr, safe)}` : independent ? `<section class="panel">
       ${prompt}${field('transfer', tr('Sua resposta em inglês', 'Your response in English'), true)}
     </section>` : `
       <section class="panel">
@@ -58,6 +67,26 @@ export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
         <details><summary>${tr('Observe as escolhas de escrita', 'Notice the writer’s choices')}</summary><p>${tr(...task.notice)}</p></details>
         <label class="model-check"><input type="checkbox" data-exam-field="modelRead" ${work.modelRead ? 'checked' : ''}>
           ${tr('Estudei o modelo', 'I studied the model')}</label>
+      </section>
+      <section class="panel">
+        <h2 id="exam-controlled" tabindex="-1">${tr('Prática controlada', 'Controlled practice')}</h2>
+        <p lang="en">${practice.question}</p>
+        <div class="options" lang="en">${practice.options.map((option, index) =>
+          `<button type="button" data-exam-option="${index}" aria-pressed="${work.controlledChoice === index}">${option}</button>`).join('')}</div>
+        <p role="status" id="exam-feedback">${practice.responses[work.controlledChoice] ? tr(...practice.responses[work.controlledChoice]) : ''}</p>
+      </section>
+      <section class="panel">
+        <h2 id="exam-supported" tabindex="-1">${tr('Escreva com apoio', 'Write with support')}</h2>
+        <details><summary>${tr('Releia a tarefa', 'Reopen the task')}</summary>${prompt}</details>
+        <p>${tr('Use os dados ou a situação da tarefa. Escreva uma frase por etapa antes de abrir a resposta possível.', 'Use the task data or situation. Write one sentence per step before opening the sample response.')}</p>
+        <ol>${practice.steps.map(([instruction, starter], index) => `<li>
+          <details><summary>${tr('Ver início de frase', 'Show sentence starter')}</summary><p lang="en">${starter}</p></details>
+          ${field(`supported-${index}`, tr(...instruction))}
+        </li>`).join('')}</ol>
+        <details><summary>${tr('Compare com uma resposta possível', 'Compare with one possible response')}</summary>
+          <blockquote lang="en">${practice.sample}</blockquote>
+          <p>${tr('Compare a função de cada frase e ajuste sua resposta se necessário.', 'Compare what each sentence does and adjust your response if needed.')}</p>
+        </details>
       </section>
       <section class="panel">
         <h2 id="exam-drafting" tabindex="-1">${tr('Planeje, escreva e revise', 'Plan, write and revise')}</h2>
@@ -85,8 +114,9 @@ export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
 function sentencePractice(task, work, independent, tr, safe) {
   const items = independent ? [[2, task.sentences[2]]] : task.sentences.slice(0, 2).map((item, index) => [index, item])
   return items.map(([index, item]) => `<section class="panel">
-    <h2>${tr('Organize os trechos', 'Arrange the phrases')}</h2>
+    <h2>${independent ? tr('Nova frase', 'Fresh sentence') : index === 0 ? tr('Prática controlada', 'Controlled practice') : tr('Escrita com apoio', 'Supported writing')}</h2>
     <p lang="en">${item.cue}</p>
+    ${!independent && index === 1 ? `<details><summary>${tr('Ver início de frase', 'Show sentence starter')}</summary><p lang="en">Could you tell me where …</p></details>` : ''}
     <p class="exam-phrases" lang="en">${item.parts.map(part => `<span>${part}</span>`).join('')}</p>
     <form data-exam-sentence="${index}">
       <label for="exam-sentence-${index}">${tr('Sua frase em inglês', 'Your sentence in English')}</label>
@@ -112,6 +142,15 @@ export function bindExam(root, { task, work, tr, persist }) {
     const status = target.form?.querySelector('[role="status"]')
     if (status) status.replaceChildren()
   })
+
+  const choices = root.querySelectorAll('[data-exam-option]')
+  choices.forEach(control => control.addEventListener('click', () => {
+    work.controlledChoice = Number(control.dataset.examOption)
+    persist()
+    choices.forEach(option => option.setAttribute('aria-pressed', option === control))
+    root.querySelector('#exam-feedback').textContent =
+      tr(...examPractice[root.dataset.examId].responses[work.controlledChoice])
+  }))
 
   root.querySelectorAll('[data-exam-sentence]').forEach(form => {
     form.addEventListener('submit', event => {

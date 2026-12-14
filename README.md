@@ -42,3 +42,7 @@ The **IELTS and TOEFL iBT** section covers IELTS Academic Task 1, General Traini
 ## Learning paths and progress
 
 The homepage groups lessons into writing foundations, genres, and exam preparation. The genre path includes complaint letters, reviews, and proposals in both practice languages. **My progress** shows saved work for the selected language and context, plus English exam practice, on the current browser. The lesson navigation jumps to the model, guided work, drafting, or revision where available.
+
+## Lesson practice sequence
+
+Workshop lessons move from a model and comprehension questions to controlled decisions with feedback, sentence-by-sentence writing with optional starters, and a full task in a new situation. Independent practice uses a fresh prompt without sentence starters. The paragraph module uses selection and ordering before guided construction. IELTS and TOEFL writing use the same progression with English task material and bilingual guidance, and TOEFL sentence practice moves from a worked example to phrase-order exercises with progressively less help.

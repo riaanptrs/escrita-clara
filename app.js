@@ -1,3 +1,4 @@
+import { workshopPractice } from './workshop-practice.js'
 import { lessons } from './lessons.js'
 import { paragraph, text } from './pilot-lessons.js'
 import { diagnostics, recommendWorkshop } from './diagnostic.js'
@@ -101,12 +102,37 @@ function modelQuestion(question, work, field, title) {
   return `<div data-question="${field}" lang="${prefs.target}">
     ${heading}<p>${question.question}</p>
     <div class="options">${question.options.map((option, index) => `<button type="button" data-option="${index}" aria-pressed="${work[field] === index}">${option}</button>`).join('')}</div>
-    <p id="${field === 'choice' ? 'response' : 'craft-response'}" role="status">${question.responses[work[field]] ?? ''}</p>
-    <details><summary lang="${prefs.ui}">${tr('Ver dica', 'Show hint')}</summary><p>${question.hint}</p></details>
+    <p id="${field === 'choice' ? 'response' : field === 'craftChoice' ? 'craft-response' : field + '-response'}" role="status">${question.responses[work[field]] ?? ''}</p>
+    ${question.hint ? `<details><summary lang="${prefs.ui}">${tr('Ver dica', 'Show hint')}</summary><p>${question.hint}</p></details>` : ''}
   </div>`
 }
 
+function lessonScaffold(practice, work) {
+  return `<section class="panel">
+    <h2 id="lesson-controlled" tabindex="-1">${tr('Prática controlada', 'Controlled practice')}</h2>
+    <p lang="${prefs.target}">${practice.scenario}</p>
+    ${practice.controlled.map((question, index) => modelQuestion(question, work, `controlled-${index}`)).join('')}
+  </section>
+  <section class="panel">
+    <h2 id="lesson-supported" tabindex="-1">${tr('Escreva com apoio', 'Write with support')}</h2>
+    <p lang="${prefs.target}">${practice.scenario}</p>
+    <p>${practice.instruction ? `<span lang="${prefs.target}">${practice.instruction}</span>` : tr('Use a situação acima. Escreva uma frase para cada etapa antes de abrir o exemplo.', 'Use the situation above. Write one sentence for each step before opening the example.')}</p>
+    <ol lang="${prefs.target}">
+      ${practice.steps.map(([label, instruction, starter], index) => `<li>
+        <p>${instruction}</p>
+        <details><summary lang="${prefs.ui}">${tr('Ver início de frase', 'Show sentence starter')}</summary><p>${starter}</p></details>
+        ${editor(`supported-${index}`, label, work)}
+      </li>`).join('')}
+    </ol>
+    <details><summary>${tr('Compare com uma resposta possível', 'Compare with one possible response')}</summary>
+      <blockquote lang="${prefs.target}">${practice.sample}</blockquote>
+      ${practice.check ? `<p lang="${prefs.target}">${practice.check}</p>` : `<p>${tr('Compare a função de cada frase com a sua versão. Volte à sua resposta e esclareça um ponto se necessário.', 'Compare what each sentence does with your version. Return to your response and clarify one point if needed.')}</p>`}
+    </details>
+  </section>`
+}
+
 function lessonPage(lesson, work, unit) {
+  const practice = workshopPractice[unit][prefs.target]
   return `<article class="page">
     <p class="eyebrow">${tr(...workshops[unit].name)} · <span lang="${prefs.target}">${lesson.level}</span></p>
     <h1 lang="${prefs.target}">${lesson.title}</h1>
@@ -115,6 +141,8 @@ function lessonPage(lesson, work, unit) {
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     ${stepNav([
       ['lesson-model', tr('Modelo', 'Model')], ['lesson-practice', tr('Prática guiada', 'Guided practice')],
+      ['lesson-controlled', tr('Prática controlada', 'Controlled practice')],
+      ['lesson-supported', tr('Escrita com apoio', 'Supported writing')],
       ['lesson-draft', tr('Rascunho', 'Draft')], ['lesson-revision', tr('Revisão', 'Revision')],
     ])}
     <section class="panel">
@@ -129,8 +157,10 @@ function lessonPage(lesson, work, unit) {
       ${modelQuestion(lesson, work, 'choice', lesson.craft && tr('Entenda o modelo', 'Understand the model'))}
       ${lesson.craft ? modelQuestion(lesson.craft, work, 'craftChoice', tr('Observe as escolhas de escrita', 'Notice the writer’s choices')) : ''}
     </section>
+    ${lessonScaffold(practice, work)}
     <section class="panel">
-      <h2 id="lesson-draft" tabindex="-1">${tr('Planeje e escreva', 'Plan and write')}</h2>
+      <h2 id="lesson-draft" tabindex="-1">${tr('Planeje e escreva em uma nova situação', 'Plan and write in a new situation')}</h2>
+      ${practice.next ? `<p lang="${prefs.target}">${practice.next}</p>` : ''}
       <p lang="${prefs.target}">${lesson.prompts[prefs.context]}</p>
       ${lesson.plan ? `<p lang="${prefs.target}">${lesson.plan}</p>${editor('plan', tr('Seu plano', 'Your plan'), work)}` : ''}
       ${editor('draft', tr('Primeira versão', 'First draft'), work)}
@@ -181,6 +211,8 @@ function independent(lesson, work, unit) {
 
 function progress(lesson, work, unit) {
   const entries = Object.entries({
+    ...Object.fromEntries(workshopPractice[unit][prefs.target].steps.map(([label], index) =>
+      [`supported-${index}`, `${tr('Escrita com apoio', 'Supported writing')} · ${label}`])),
     ...(lesson.plan ? { plan: tr('Plano', 'Plan') } : {}),
     draft: tr('Primeira versão', 'First draft'), revision: tr('Revisão', 'Revision'),
     reflection: tr('Reflexão', 'Reflection'), transfer: tr('Prática independente', 'Independent practice'),
@@ -245,12 +277,19 @@ function learningProgress() {
 }
 
 function printPage(lesson, guide, unit) {
+  const practice = workshopPractice[unit][prefs.target]
   return `<article class="page">
     <h1>${guide ? tr('Guia docente', 'Teacher guide') : tr('Folha de atividades', 'Worksheet')}</h1>
     <section class="panel" lang="${prefs.target}">
       <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
       ${[lesson, lesson.craft].filter(Boolean).map(question => `<p>${question.question}</p>
         <p>${guide ? `${question.options[question.answer]} · ${question.responses[question.answer]}` : question.options.join(' · ')}</p>`).join('')}
+      <h3 lang="${prefs.ui}">${tr('Prática controlada', 'Controlled practice')}</h3><p>${practice.scenario}</p>
+      ${practice.controlled.map(question => `<p>${question.question}</p>
+        <p>${guide ? `${question.options[question.answer]} · ${question.responses[question.answer]}` : question.options.join(' · ')}</p>`).join('')}
+      <h3 lang="${prefs.ui}">${tr('Escrita com apoio', 'Supported writing')}</h3>
+      ${guide ? `<blockquote>${practice.sample}</blockquote>` : `<ol>${practice.steps.map(([label, instruction, starter]) =>
+        `<li><p><strong>${label}</strong> · ${instruction}</p><p>${starter} __________________________</p></li>`).join('')}</ol>`}
       ${guide ? `<p>${lesson.worked}</p><p>${lesson.examples[prefs.context]}</p><p>${lesson.feedback}</p>` :
         `<p>${lesson.prompts[prefs.context]}</p>${lesson.plan ? `<p>${lesson.plan}</p><div class="print-space plan-space"></div>` : ''}<div class="print-space"></div><p>${lesson.revision}</p><div class="print-space"></div>`}
       ${lesson.checklist ? `<ul>${lesson.checklist.map(item => `<li>${item}</li>`).join('')}</ul>` : ''}
@@ -439,7 +478,8 @@ function render() {
   })
   app.querySelectorAll('[data-question]').forEach(group => {
     const field = group.dataset.question
-    const question = field === 'choice' ? lesson : lesson.craft
+    const question = field === 'choice' ? lesson : field === 'craftChoice' ? lesson.craft :
+      workshopPractice[unit][prefs.target].controlled[Number(field.split('-')[1])]
     const options = group.querySelectorAll('[data-option]')
     options.forEach(option => option.addEventListener('click', () => {
       work[field] = Number(option.dataset.option)
