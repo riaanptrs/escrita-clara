@@ -466,3 +466,5 @@ Ainda haveria sobras. A administração da feira poderia firmar parceria com um 
     }),
   }
 }
+
+export { lesson as createWorkshopLesson, exercise as createControlledPractice }

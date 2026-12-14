@@ -1,3 +1,5 @@
+import { admissionsLessons } from './admissions-lessons.js'
+import { admissionsPage } from './admissions-page.js'
 import { evansLessons } from './evans-lessons.js'
 import { modelStructure } from './model-structure.js?v=writing-genres-1'
 import { genreGuides } from './genre-guides.js'
@@ -24,7 +26,7 @@ const workshops = {
   article: { lessons: article, name: ['Artigos de opinião', 'Opinion articles'] },
 }
 
-Object.assign(workshops, Object.fromEntries(Object.entries(evansLessons).map(([id, lessons]) =>
+Object.assign(workshops, Object.fromEntries(Object.entries({ ...evansLessons, ...admissionsLessons }).map(([id, lessons]) =>
   [id, { lessons, name: [lessons['pt-BR'].title, lessons.en.title] }])))
 
 const workshopRoute = (page, unit) => unit === 'sentence' ? page : `${page}/${unit}`
@@ -43,8 +45,8 @@ const prefs = {
   get target() { return this.practiceOverride ?? this.ui },
 }
 const tr = (pt, en) => prefs.ui === 'en' ? en : pt
-const practiceFor = unit => workshopPractice[unit]?.[prefs.target] ?? evansLessons[unit][prefs.target].practice
-const guideFor = unit => genreGuides[unit]?.[prefs.target] ?? evansLessons[unit]?.[prefs.target].genre
+const practiceFor = unit => workshopPractice[unit]?.[prefs.target] ?? workshops[unit].lessons[prefs.target].practice
+const guideFor = unit => genreGuides[unit]?.[prefs.target] ?? workshops[unit].lessons[prefs.target].genre
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char])
@@ -103,6 +105,7 @@ function home() {
         ${workshop('BR', tr('ENEM e vestibulares', 'ENEM and entrance exams'), tr('Pratique redação dissertativo-argumentativa e artigo de opinião em português.', 'Practise Brazilian Portuguese essays and opinion articles.'), `<a class="button secondary" lang="pt-BR" href="#lesson/essay/pt-BR">Redação do ENEM</a>
           <a class="button secondary" lang="pt-BR" href="#lesson/article/pt-BR">Artigo de opinião</a>`)}
         ${workshop('EN', tr('IELTS e TOEFL iBT', 'IELTS and TOEFL iBT'), tr('Pratique as tarefas em inglês, com orientação nos dois idiomas.', 'Practise the tasks in English, with guidance in both languages.'), button('exams', tr('Ver tarefas dos exames', 'Explore exam tasks'), true))}
+        ${workshop('↗', tr('Ingresso na universidade', 'University entry'), tr('Prepare-se para provas, análise de textos e candidaturas.', 'Prepare for entrance exams, source analysis and applications.'), button('admissions', tr('Ver guia e lições', 'Explore the guide and lessons'), true))}
       </div>
     </section>
   </div>`
@@ -438,6 +441,7 @@ function render() {
     ? examPage({ id: requestedUnit, work: examWork, independent, tr, safe, button, stepNav })
     : examIndex(tr, button)
   const pages = {
+    admissions: () => admissionsPage(tr, button),
     'learning-progress': learningProgress,
     exams: () => renderExam(false),
     'exam-practice': () => renderExam(true),
