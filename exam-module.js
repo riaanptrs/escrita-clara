@@ -1,3 +1,4 @@
+import { modelStructure } from './model-structure.js'
 import { examPractice } from './exam-practice-content.js'
 import { examGroups, examTasks } from './exam-content.js'
 
@@ -55,6 +56,7 @@ export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
     ]) : ''}
     ${task.sentences ? `${independent ? '' : `<section class="panel">
       <h2>${tr('Leia o modelo', 'Read the model')}</h2>
+      ${modelStructure(id, tr)}
       <blockquote lang="en">Where does the bus stop?</blockquote>
       <p>${tr('Observe a ordem: palavra interrogativa, auxiliar, sujeito e verbo principal.', 'Notice the order: question word, auxiliary, subject, then main verb.')}</p>
     </section>`}${sentencePractice(task, work, independent, tr, safe)}` : independent ? `<section class="panel">
@@ -63,6 +65,7 @@ export function examPage({ id, work, independent, tr, safe, button, stepNav }) {
       <section class="panel">
         <h2 id="exam-model" tabindex="-1">${tr('Entenda a tarefa', 'Understand the task')}</h2>
         ${prompt}
+        ${modelStructure(id, tr)}
         <details open><summary>${tr('Leia o modelo', 'Read the model')}</summary><blockquote lang="en">${task.model}</blockquote></details>
         <details><summary>${tr('Observe as escolhas de escrita', 'Notice the writer’s choices')}</summary><p>${tr(...task.notice)}</p></details>
         <label class="model-check"><input type="checkbox" data-exam-field="modelRead" ${work.modelRead ? 'checked' : ''}>

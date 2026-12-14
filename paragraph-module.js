@@ -1,3 +1,4 @@
+import { modelStructure } from './model-structure.js'
 import { paragraphContent } from './paragraph-content.js'
 
 const initialOrder = [3, 1, 0, 2]
@@ -30,8 +31,9 @@ export function paragraphPage({ target, context, settings, work, tr, safe, butto
     <section class="panel">
       <h2 id="paragraph-model" tabindex="-1">${tr('Estude os modelos', 'Study the models')}</h2>
       <div lang="${target}"><p>${content.concept}</p>
-      ${content.models.map(([level, segments]) => `<details class="model">
+      ${content.models.map(([level, segments], index) => `<details class="model">
         <summary>${level}</summary>
+        ${modelStructure('paragraph', tr, { locale: target, intermediate: index === 1 })}
         <blockquote>${segments.map(([sentence]) => sentence).join(' ')}</blockquote>
         <ol>${segments.map(([sentence, note]) => `<li><strong>${sentence}</strong> ${note}</li>`).join('')}</ol>
       </details>`).join('')}</div>

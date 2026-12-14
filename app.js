@@ -1,12 +1,13 @@
+import { modelStructure } from './model-structure.js'
 import { genreGuides } from './genre-guides.js'
 import { workshopPractice } from './workshop-practice.js'
 import { lessons } from './lessons.js'
 import { paragraph, text } from './pilot-lessons.js'
 import { diagnostics, recommendWorkshop } from './diagnostic.js'
-import { paragraphPage, bindParagraph } from './paragraph-module.js?v=guided-practice-1'
+import { paragraphPage, bindParagraph } from './paragraph-module.js?v=model-structure-1'
 import { requestEmail } from './practical-lessons.js'
 import { essay, article } from './argument-lessons.js'
-import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=guided-practice-1'
+import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=model-structure-1'
 import { examGroups } from './exam-content.js'
 import { complaint, review, proposal } from './genre-lessons.js?v=genre-guide-1'
 
@@ -138,8 +139,7 @@ function genreGuide(unit, printable = false) {
   return `<section class="panel" lang="${prefs.target}">
     <h2 id="lesson-genre" tabindex="-1">${guide.title}</h2>
     <p>${guide.definition}</p>
-    <h3 lang="${prefs.ui}">${tr('Como organizar o texto', 'How to organise the text')}</h3>
-    <ol>${guide.structure.map(([label, note]) => `<li><strong>${label}</strong><br>${note}</li>`).join('')}</ol>
+    ${modelStructure(unit, tr, { locale: prefs.target })}
     ${printable ? '' : `<details><summary lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</summary>`}
     ${printable ? `<h3 lang="${prefs.ui}">${tr('Linguagem útil', 'Useful language')}</h3>` : ''}
     <dl>${guide.language.map(([label, example]) => `<dt><strong>${label}</strong></dt><dd>${example}</dd>`).join('')}</dl>
@@ -165,7 +165,9 @@ function lessonPage(lesson, work, unit) {
     ${genreGuide(unit)}
     <section class="panel">
       <h2 id="lesson-model" tabindex="-1">${tr('Leia o modelo', 'Read the model')}</h2>
-      <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
+      <div lang="${prefs.target}"><p>${lesson.audience} · ${lesson.purpose}</p><p>${lesson.explanation}</p><p>${lesson.facts}</p>
+      ${genreGuides[unit] ? '' : modelStructure(unit, tr, { locale: prefs.target })}
+      <blockquote>${lesson.model}</blockquote>
         ${lesson.craft ? `<details><summary lang="${prefs.ui}">${tr('Ver anotações do modelo', 'See model annotations')}</summary><p>${lesson.worked}</p></details>` : `<p>${lesson.worked}</p>`}</div>
       <label class="model-check"><input type="checkbox" data-field="modelRead" ${work.modelRead ? 'checked' : ''}>
         ${tr('Estudei o modelo', 'I studied the model')}</label>
@@ -300,7 +302,9 @@ function printPage(lesson, guide, unit) {
     <h1>${guide ? tr('Guia docente', 'Teacher guide') : tr('Folha de atividades', 'Worksheet')}</h1>
     ${genreGuide(unit, true)}
     <section class="panel" lang="${prefs.target}">
-      <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p><blockquote>${lesson.model}</blockquote>
+      <h2>${lesson.title}</h2><p>${lesson.objective}</p><p>${lesson.facts}</p>
+      ${genreGuides[unit] ? '' : modelStructure(unit, tr, { locale: prefs.target })}
+      <blockquote>${lesson.model}</blockquote>
       ${[lesson, lesson.craft].filter(Boolean).map(question => `<p>${question.question}</p>
         <p>${guide ? `${question.options[question.answer]} · ${question.responses[question.answer]}` : question.options.join(' · ')}</p>`).join('')}
       <h3 lang="${prefs.ui}">${tr('Prática controlada', 'Controlled practice')}</h3><p>${practice.scenario}</p>

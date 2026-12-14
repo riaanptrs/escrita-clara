@@ -104,3 +104,9 @@ button:disabled{opacity:.45;cursor:default}
 .hero h1{font-size:clamp(2.45rem,4.4vw,4.15rem)}
 .model-check{display:flex;gap:8px;align-items:center;width:fit-content;min-height:32px;margin-top:10px}
 .model-check input{accent-color:var(--green)}
+.model-structure{margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#eef1e4}
+.model-structure p:first-child{margin-top:0}
+.model-structure p:last-child{margin-bottom:0}
+.model-structure ol{padding-inline-start:1.4em;margin-block:8px 14px}
+.model-structure li+li{margin-top:8px}
+@media print{.model-structure{background:white;break-inside:avoid}}
