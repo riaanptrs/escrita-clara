@@ -1,3 +1,4 @@
+import { workshops, guideDirectory, homeTitle } from './catalog.js'
 import { intermediate } from './intermediate.js'
 import { phrases, challenges } from './useful-language.js'
 import { connectorPractice } from './connector-practice.js'
@@ -17,21 +18,6 @@ import { examIndex, examPage, getExamTask, bindExam } from './exam-module.js?v=w
 import { examGroups } from './exam-content.js'
 import { complaint, review, proposal } from './genre-lessons.js?v=genre-guide-1'
 
-const workshops = {
-  sentence: { lessons, name: ['Frases', 'Sentences'] },
-  paragraph: { lessons: paragraph, name: ['Parágrafos', 'Paragraphs'] },
-  text: { lessons: text, name: ['Textos completos', 'Complete texts'] },
-  practical: { lessons: requestEmail, name: ['Escrita prática', 'Practical writing'] },
-  complaint: { lessons: complaint, name: ['Reclamações', 'Complaints'] },
-  review: { lessons: review, name: ['Resenhas', 'Reviews'] },
-  proposal: { lessons: proposal, name: ['Propostas', 'Proposals'] },
-  essay: { lessons: essay, name: ['Redação argumentativa', 'Argumentative essays'] },
-  article: { lessons: article, name: ['Artigos de opinião', 'Opinion articles'] },
-}
-
-Object.assign(workshops, Object.fromEntries(Object.entries({ ...evansLessons, ...admissionsLessons }).map(([id, lessons]) =>
-  [id, { lessons, name: [lessons['pt-BR'].title, lessons.en.title] }])))
-
 const workshopRoute = (page, unit) => unit === 'sentence' ? page : `${page}/${unit}`
 
 const app = document.querySelector('#app')
@@ -43,7 +29,7 @@ const save = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 const savedPrefs = load('ec-preferences')
 const prefs = {
   levels: savedPrefs.levels ?? {},
-  ui: savedPrefs.ui ?? 'pt-BR',
+  ui: document.documentElement.lang,
   context: savedPrefs.context ?? 'teen',
   practiceOverride: savedPrefs.practiceOverride,
   get target() { return this.practiceOverride ?? this.ui },
@@ -162,6 +148,7 @@ function home() {
       ${jump('foundations',tr('Fundamentos','Foundations'))}
       ${jump('genres',tr('Gêneros','Genres'))}
       ${jump('exams',tr('Provas','Exams'))}
+      ${jump('guides',tr('Guias','Guides'))}
       ${jump('resources',tr('Materiais em PDF','PDF resources'))}
     </nav>
     <section class="workshops" aria-labelledby="foundations-title">
@@ -200,6 +187,7 @@ function home() {
         <a class="button secondary" href="resources/Useful-Language-Three-Levels-EN-PT.pdf" download>↓ ${tr('Expressões úteis nos três níveis · 18 páginas', 'Useful language at all three levels · 18 pages')}</a>
       </div>
     </section>
+    ${guideDirectory(prefs.ui)}
   </div>`
 }
 
@@ -542,7 +530,6 @@ function bindDiagnostic(form, state, key) {
 function render() {
   document.documentElement.lang = prefs.ui
   const siteName = tr('Escrita Clara', 'Clear Writing')
-  document.title = siteName
   const [route, requestedUnit, requestedLanguage] = location.hash.slice(1).split('/')
   if (route === 'lesson' && Object.hasOwn(workshops, requestedUnit) && (requestedLanguage === 'pt-BR' || requestedLanguage === 'en')) {
     prefs.practiceOverride = requestedLanguage === prefs.ui ? undefined : requestedLanguage
@@ -558,6 +545,7 @@ function render() {
   const isParagraphModule = route === 'paragraph-module' || route === 'paragraph-independent'
   const unit = isParagraphModule ? 'paragraph' : Object.hasOwn(workshops, requestedUnit) ? requestedUnit : 'sentence'
   const lesson = workshops[unit].lessons[prefs.target]
+  document.title = route === 'lesson' ? `${lesson.title} | ${siteName}` : homeTitle[prefs.ui]
   const key = `ec-work:${lesson.id}:${prefs.context}`
   const work = load(key)
   const diagnosticKey = `ec-diagnostic:${prefs.target}:${prefs.context}`
@@ -595,7 +583,7 @@ function render() {
       <a href="#learning-progress" ${route === 'learning-progress' || route === 'progress' ? 'aria-current="page"' : ''}>${tr('Meu progresso', 'My progress')}</a></nav>
     ${language('ui', tr('Idioma do site', 'Site language'), prefs.ui)}</div></header>
     <main id="content" tabindex="-1">${page}</main>
-    <footer>${siteName} · ${tr('Português brasileiro e inglês', 'English and Brazilian Portuguese')}</footer>`
+    <footer>${siteName} · <a href="${tr('en.html','./')}" lang="${tr('en','pt-BR')}">${tr('English writing workshops','Oficinas em português')}</a></footer>`
 
   const examRoot = app.querySelector('#exam-task')
   if (examRoot) bindExam(examRoot, {
@@ -645,6 +633,10 @@ function render() {
         prefs.context = select.value
       }
       save('ec-preferences', prefs)
+      if (field === 'ui') {
+        location.assign((prefs.ui === 'en' ? 'en.html' : './') + location.hash)
+        return
+      }
       render()
       app.querySelector(`[data-pref="${field}"]`)?.focus()
     })

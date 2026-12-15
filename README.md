@@ -52,3 +52,11 @@ The sentence workshop includes an advanced connector reference, controlled check
 ## Useful language
 
 Choose Intermediate, Upper Intermediate or Proficiency on the home page or in a workshop. The setting is remembered per practice language. The 18 standard lesson routes have bilingual examples and a short exercise for each level in `intermediate.js` and `useful-language.js`. Each level saves its own response alongside the shared lesson draft. Worksheets and guides include the selected level. See [teaching notes](docs/evans-curriculum-map.md).
+
+## Search and language URLs
+
+The Portuguese homepage lives at the project root and the English homepage at `en.html`. Both link to static, bilingual pairs of writing guides. Each guide opens the matching interactive workshop. Practice responses stay in the browser.
+
+Run `node scripts/build-search.mjs` from the project root with Node 22.12+ after changing public lesson content, paths, metadata or entry assets. Commit the regenerated homepages, `guias/`, `guides/` and `sitemap.xml` together. The script uses the GitHub Pages project URL for canonical links and language alternatives. Update that base if the domain changes.
+
+The sitemap is at https://riaanptrs.github.io/escrita-clara/sitemap.xml. Search Console submission requires a verified property. A project directory cannot provide domain-level robots.txt rules.
