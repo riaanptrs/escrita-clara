@@ -48,3 +48,7 @@ The homepage groups lessons into writing foundations, genres, and exam preparati
 Workshop lessons move from a model and comprehension questions to controlled decisions with feedback, sentence-by-sentence writing with optional starters, and a full task in a new situation. Independent practice uses a fresh prompt without sentence starters. The paragraph module uses selection and ordering before guided construction. IELTS and TOEFL writing use the same progression with English task material and bilingual guidance, and TOEFL sentence practice moves from a worked example to phrase-order exercises with progressively less help.
 
 The sentence workshop includes an advanced connector reference, controlled checks on meaning and punctuation, and a supported rewrite and independent challenge. It adapts the functional categories in Virginia Evans's *Successful Writing Proficiency* appendix (printed pp. 158–159) and the connector-revision work in Unit 6c, using original examples in both languages.
+
+## Useful language
+
+Choose Intermediate, Upper Intermediate or Proficiency on the home page or in a workshop. The setting is remembered per practice language. The 18 standard lesson routes have bilingual examples and a short exercise for each level in `intermediate.js` and `useful-language.js`. Each level saves its own response alongside the shared lesson draft. Worksheets and guides include the selected level. See [teaching notes](docs/evans-curriculum-map.md).
