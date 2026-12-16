@@ -14,7 +14,7 @@ for (const lang of ['pt-BR', 'en']) {
   const brand = tr('Escrita Clara', 'Clear Writing')
   const other = tr('en', 'pt-BR')
   const intro = tr(
-    'Pratique redação em português e inglês com 18 oficinas, modelos de texto, expressões bilíngues e exercícios do nível intermediário à proficiência.',
+    'Pratique redação em português e inglês com 18 oficinas, modelos de texto, expressões bilíngues e exercícios por etapa escolar, gênero textual e habilidade.',
     'Practise writing in English and Brazilian Portuguese with 18 workshops, model texts, bilingual phrases and exercises from Intermediate to Proficiency.')
   for (const id of [null, ...Object.keys(workshops)]) {
     const lesson = workshops[id]?.lessons[lang]
@@ -49,7 +49,7 @@ for (const lang of ['pt-BR', 'en']) {
       <p>${intro}</p>
       <p>${tr('Aprenda a organizar parágrafos, escrever e-mails e revisar redações para o ENEM, o IELTS e o TOEFL.', 'Learn to organise paragraphs, write emails and revise essays for ENEM, IELTS and TOEFL.')}</p>
       ${guideDirectory(lang)}
-      <a href="resources/Useful-Language-Three-Levels-EN-PT.pdf">${tr('Expressões úteis nos três níveis', 'Useful language at all three levels')} (PDF)</a>
+      <a href="resources/Useful-Language-Three-Levels-EN-PT.pdf">${tr('Expressões úteis para praticar', 'Useful language at all three levels')} (PDF)</a>
     </div></main>`
     const html = `<!doctype html>
 <html lang="${lang}">
@@ -69,8 +69,8 @@ for (const lang of ['pt-BR', 'en']) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
-<link rel="stylesheet" href="${prefix}styles.css?v=guides-1">
-${id ? '' : '<script type="module" src="app.js?v=guides-1"></script>'}
+<link rel="stylesheet" href="${prefix}styles.css?v=${!id && !en ? 'trilhas-1' : 'guides-1'}">
+${id ? '' : '<script type="module" src="app.js?v=trilhas-1"></script>'}
 </head>
 <body>
 <div id="app">${header}${content}</div>

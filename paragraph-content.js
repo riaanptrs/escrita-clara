@@ -64,7 +64,7 @@ export const paragraphContent = {
         ['A biblioteca fecha às 18h, meia hora antes de começar a primeira aula noturna.', 'Fato de apoio. Os horários mostram uma dificuldade concreta.'],
         ['Com atendimento até as 19h, a turma poderia pegar livros antes da aula ou durante o intervalo inicial.', 'Explicação. O novo horário daria à turma uma oportunidade de usar o serviço.'],
       ]],
-      ['Intermediário', [
+      ['Desenvolvimento', [
         ['Há um terreno vazio ao lado da unidade de saúde do bairro.', 'Contexto. O local disponível ajuda a entender a proposta.'],
         ['Uma horta comunitária nesse espaço poderia aproximar moradores que pouco se conhecem.', 'Frase-núcleo. A ideia aparece depois da apresentação do local.'],
         ['Com dias de plantio em grupo, vizinhos teriam uma atividade em comum e poderiam trocar mudas e experiências.', 'Desenvolvimento. A frase mostra como a aproximação aconteceria.'],

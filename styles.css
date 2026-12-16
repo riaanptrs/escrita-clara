@@ -205,3 +205,23 @@ button:disabled{opacity:.45;cursor:default}
 .guide-links a{display:block;padding:10px 0;color:var(--green);text-underline-offset:4px}
 .guide-page .panel h2{font-size:1.65rem}
 .guide-page .actions{margin-block:22px}
+
+.pathways{margin:36px 0}
+.pathways .actions{margin:20px 0}
+.path-grid{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
+.path-options{display:grid;gap:6px}
+.path-options button{text-align:left;justify-content:start;border-color:var(--line);background:var(--paper)}
+.path-options [aria-pressed=true]{background:var(--lime);border-color:var(--green)}
+.path-list{padding:0;list-style:none}
+.path-list li{border-top:1px solid var(--line);padding:9px 0}
+.path-list small{display:inline-block;min-width:10rem;color:var(--muted)}
+.path-list a,.enem-review a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.enem-review{margin:16px 0}
+.enem-review li{margin-block:10px}
+@media(max-width:760px){
+ .path-grid{grid-template-columns:1fr}
+ .pathways .actions{gap:6px}
+ .pathways button{font-size:.88rem;padding:10px;min-height:44px}
+ .path-list small{display:block}
+ .pathways .panel{padding:16px}
+}

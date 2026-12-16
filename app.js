@@ -1,3 +1,4 @@
+import { pathways, enemReview, pathStep } from './pathways.js'
 import { workshops, guideDirectory, homeTitle } from './catalog.js'
 import { intermediate } from './intermediate.js'
 import { phrases, challenges } from './useful-language.js'
@@ -28,6 +29,8 @@ const load = key => {
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 const savedPrefs = load('ec-preferences')
 const prefs = {
+  mode: savedPrefs.mode ?? 'school',
+  selections: savedPrefs.selections ?? {},
   levels: savedPrefs.levels ?? {},
   ui: document.documentElement.lang,
   context: savedPrefs.context ?? 'teen',
@@ -68,11 +71,17 @@ const levels = {
   upper: ['Intermediário superior', 'Upper Intermediate'],
   proficiency: ['Proficiência', 'Proficiency'],
 }
+const supportLabels = {
+  intermediate: ['Com modelo', 'With a model'],
+  upper: ['Prática guiada', 'Guided practice'],
+  proficiency: ['Desafio', 'Challenge'],
+}
+const levelName = id => tr(...(prefs.target === 'pt-BR' ? supportLabels : levels)[id])
 const currentLevel = () => prefs.levels[prefs.target] ?? 'upper'
-const levelSelect = () => `<label>${tr('Nível de apoio', 'Writing support')}
+const levelSelect = () => `<label>${prefs.target === 'pt-BR' ? tr('Prática de expressões', 'Phrase practice') : tr('Nível de apoio', 'Writing support')}
   <select data-pref="level">
-    ${Object.entries(levels).map(([value, label]) =>
-      `<option value="${value}" ${currentLevel() === value ? 'selected' : ''}>${tr(...label)}</option>`).join('')}
+    ${Object.keys(levels).map(value =>
+      `<option value="${value}" ${currentLevel() === value ? 'selected' : ''}>${levelName(value)}</option>`).join('')}
   </select></label>`
 
 function usefulLanguage(unit, work, printMode) {
@@ -90,7 +99,7 @@ function usefulLanguage(unit, work, printMode) {
     ? tr('Que palavra ajusta o tom ou limita uma afirmação? Retire-a e compare o efeito. Mantenha apenas o que melhora a precisão.', 'Which word adjusts the tone or limits a claim? Take it out and compare the effect. Keep it only if it improves precision.')
     : tr('Confira se o leitor entende a ideia principal e a relação entre os detalhes. A expressão combina com o destinatário?', 'Check that the reader can follow the main idea and see how the details fit together. Does the expression suit the reader?')
   return `<section class="panel language-panel">
-    <p class="eyebrow">${tr(...levels[level])}</p>
+    <p class="eyebrow">${levelName(level)}</p>
     <h2 id="lesson-language" tabindex="-1">${tr('Expressões úteis', 'Useful language')}</h2>
     <p>${basic
       ? tr('Quem vai ler seu texto? Escolha duas palavras importantes da tarefa. Use uma das expressões abaixo para começar.', 'Who will read your writing? Pick two key words from the task. Use one of the phrases below to get started.')
@@ -113,6 +122,8 @@ function usefulLanguage(unit, work, printMode) {
   </section>`
 }
 
+const portuguese = () => prefs.ui === 'pt-BR' && prefs.target === 'pt-BR'
+const pathLink = id => `<a href="#lesson/${id}">${workshops[id].lessons['pt-BR'].title}</a>`
 function home() {
   const example = currentLevel() === 'intermediate'
     ? intermediate.sentence.sample
@@ -122,13 +133,13 @@ function home() {
   return `<section class="hero">
     <div><p class="eyebrow">${tr('Oficina de escrita bilíngue', 'Bilingual writing workshop')}</p>
     <h1>${tr('Escreva com<br><em>mais clareza.</em>', 'Write with<br><em>confidence.</em>')}</h1>
-    <p>${tr('Escolha o idioma e o nível de apoio para praticar com exemplos, exercícios e revisão guiada.', 'Choose your language and level to practise with examples, short exercises and guided revision.')}</p>
-    <div class="settings">${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}${levelSelect()}</div>
-    <div class="actions">${button('lesson', tr('Começar a escrever →', 'Start writing →'))}
+    <p>${portuguese() ? 'Escolha sua etapa escolar, um gênero textual ou uma habilidade e pratique com modelos e revisão guiada.' : tr('Escolha o idioma e o nível de apoio para praticar com exemplos, exercícios e revisão guiada.', 'Choose your language and level to practise with examples, short exercises and guided revision.')}</p>
+    <div class="settings">${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}${portuguese() ? '' : levelSelect()}</div>
+    <div class="actions">${portuguese() ? '<button class="button" data-jump="path-title">Escolher minha trilha →</button>' : button('lesson', tr('Começar a escrever →', 'Start writing →'))}
     <a href="#diagnostic">${tr('Por onde começar?', 'Where should I start?')}</a></div></div>
     <div class="notebook">
       <div class="sheet" aria-live="polite">
-        <div class="eyebrow">${tr('Expressões úteis', 'Useful language')} · ${tr(...levels[currentLevel()])}</div>
+        <div class="eyebrow">${tr('Expressões úteis', 'Useful language')} · ${levelName(currentLevel())}</div>
         ${sample(prefs.target)}${sample(prefs.target === 'en' ? 'pt-BR' : 'en')}
         <a href="#lesson/sentence/${currentLevel()}">${tr('Praticar esta expressão', 'Practise this phrase')} →</a>
       </div>
@@ -143,6 +154,7 @@ function home() {
       </svg>
     </div>
   </section>
+  ${portuguese() ? pathways(prefs.mode, prefs.selections, pathLink) : ''}
   <div class="catalog">
     <nav class="catalog-tools" aria-label="${tr('Ir para', 'Jump to')}">
       ${jump('foundations',tr('Fundamentos','Foundations'))}
@@ -183,8 +195,8 @@ function home() {
       <h2 tabindex="-1" id="resources-title">${tr('Materiais em PDF', 'PDF resources')}</h2>
       <p>${tr('Pratique em inglês e português brasileiro, mesmo sem conexão.', 'Practise in English and Brazilian Portuguese offline.')}</p>
       <div class="actions">
-        <a class="button secondary" href="resources/Intermediate-EN-PT.pdf" download>↓ ${tr('Intermediário com respostas · 21 páginas', 'Intermediate with answers · 21 pages')}</a>
-        <a class="button secondary" href="resources/Useful-Language-Three-Levels-EN-PT.pdf" download>↓ ${tr('Expressões úteis nos três níveis · 18 páginas', 'Useful language at all three levels · 18 pages')}</a>
+        <a class="button secondary" href="resources/Intermediate-EN-PT.pdf" download>↓ ${tr('Exercícios com respostas · 21 páginas', 'Intermediate with answers · 21 pages')}</a>
+        <a class="button secondary" href="resources/Useful-Language-Three-Levels-EN-PT.pdf" download>↓ ${tr('Expressões úteis para praticar · 18 páginas', 'Useful language at all three levels · 18 pages')}</a>
       </div>
     </section>
     ${guideDirectory(prefs.ui)}
@@ -264,11 +276,13 @@ function connectorSection(work, printMode) {
 
 function lessonPage(lesson, work, unit) {
   const practice = practiceFor(unit)
+  const step = portuguese() && pathStep(prefs.mode, prefs.selections, unit)
   return `<article class="page">
-    <p class="eyebrow">${tr(...workshops[unit].name)} · <span lang="${prefs.target}">${lesson.level}</span></p>
+    <p class="eyebrow">${tr(...workshops[unit].name)} · <span lang="${prefs.target}">${step?.label ?? lesson.level}</span></p>
     <h1 lang="${prefs.target}">${lesson.title}</h1>
     <p lang="${prefs.target}">${lesson.objective}</p>
     ${practiceSettings(true)}
+    ${portuguese() && unit === 'essay' ? enemReview(pathLink) : ''}
     ${unit === 'paragraph' ? button('paragraph-module', tr('Abrir módulo de construção de parágrafos', 'Open the paragraph writing module')) : ''}
     ${stepNav([
       ...(guideFor(unit) ? [['lesson-genre', tr('O gênero', 'The genre')]] : []),
@@ -334,6 +348,8 @@ function lessonPage(lesson, work, unit) {
       ${button(workshopRoute('worksheet', unit), tr('Folha de atividades', 'Worksheet'), true)}
       ${button(workshopRoute('guide', unit), tr('Guia docente', 'Teacher guide'), true)}
     </div>
+  ${portuguese() ? `<div class="actions no-print"><a href="#trilhas">← Voltar às trilhas</a>
+      ${step?.next ? `<span>Próxima oficina · ${pathLink(step.next)}</span>` : ''}</div>` : ''}
   </article>`
 }
 
@@ -354,7 +370,7 @@ function progress(lesson, work, unit) {
   const entries = Object.entries({
     ...Object.fromEntries(practiceFor(unit).steps.map(([label], index) =>
       [`supported-${index}`, `${tr('Escrita com apoio', 'Supported writing')} · ${label}`])),
-    ...Object.fromEntries(Object.entries(levels).map(([id, label]) => [`phrase-${id}`, `${tr('Expressões úteis', 'Useful language')} · ${tr(...label)}`])),
+    ...Object.fromEntries(Object.keys(levels).map(id => [`phrase-${id}`, `${tr('Expressões úteis', 'Useful language')} · ${levelName(id)}`])),
     ...(lesson.plan ? { plan: tr('Plano', 'Plan') } : {}),
     ...(unit === 'sentence' ? { 'connector-draft': tr('Reescrita com conectores', 'Connector rewrite'), 'connector-transfer': tr('Desafio de conectores', 'Connector challenge') } : {}),
     draft: tr('Primeira versão', 'First draft'), revision: tr('Revisão', 'Revision'),
@@ -392,7 +408,7 @@ function learningProgress() {
     return `<li><h3 lang="${prefs.target}">${lesson.title}</h3>
       ${guidedStatus(saved)}
       ${responses.length ? `<p>${tr('Expressões salvas', 'Saved phrase practice')} · ${responses.map(level =>
-        `<a href="#lesson/${id}/${level}">${tr(...levels[level])}</a>`).join(' · ')}</p>` : ''}
+        `<a href="#lesson/${id}/${level}">${levelName(level)}</a>`).join(' · ')}</p>` : ''}
       <div class="actions">${button(workshopRoute('lesson', id), tr('Abrir lição', 'Open lesson'), true)}
       ${button(workshopRoute('progress', id), tr('Ver etapas e exportar', 'View steps and export'), true)}</div></li>`
   })
@@ -601,6 +617,7 @@ function render() {
     heading.focus({ preventScroll: true })
     heading.scrollIntoView({ block: 'start' })
   }
+  if (route === 'trilhas' && portuguese()) requestAnimationFrame(() => jumpTo('path-title'))
   if (openPhrase) requestAnimationFrame(() => {
     if (document.getElementById('lesson-language')) jumpTo('lesson-language')
   })
@@ -610,6 +627,20 @@ function render() {
   app.querySelector('.step-nav select')?.addEventListener('change', event => {
     if (event.target.value) jumpTo(event.target.value)
     event.target.value = ''
+  })
+
+  app.querySelectorAll('[data-mode], [data-path]').forEach(control => {
+    control.addEventListener('click', () => {
+      const { mode, path } = control.dataset
+      if (mode) prefs.mode = mode
+      else prefs.selections[prefs.mode] = Number(path)
+      save('ec-preferences', prefs)
+      render()
+      app.querySelector(mode ? `[data-mode="${mode}"]` : `[data-path="${path}"]`).focus({ preventScroll: true })
+      if (!mode && matchMedia('(max-width:760px)').matches) {
+        app.querySelector('.pathways .panel').scrollIntoView({ block: 'nearest' })
+      }
+    })
   })
 
   const diagnosticForm = app.querySelector('#diagnostic-form')
