@@ -69,8 +69,8 @@ for (const lang of ['pt-BR', 'en']) {
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
-<link rel="stylesheet" href="${prefix}styles.css?v=${!id && !en ? 'trilhas-1' : 'guides-1'}">
-${id ? '' : '<script type="module" src="app.js?v=trilhas-1"></script>'}
+<link rel="stylesheet" href="${prefix}styles.css?v=${!id && !en ? 'etapas-2' : 'guides-1'}">
+${id ? '' : '<script type="module" src="app.js?v=etapas-2"></script>'}
 </head>
 <body>
 <div id="app">${header}${content}</div>

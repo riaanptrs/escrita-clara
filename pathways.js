@@ -88,3 +88,13 @@ export function pathStep(mode, selections, unit) {
     next: sequence[position + 1],
   }
 }
+
+export function schoolSelect(mode, selections) {
+  const selected = mode === 'school' ? selections.school ?? 0 : -1
+  return `<label class="school-choice">Etapa escolar ou objetivo
+    <select data-pref="school">
+      ${selected === -1 ? '<option disabled selected>Escolha uma etapa</option>' : ''}
+      ${paths.map(([title, context], i) =>
+        `<option value="${i}" ${selected === i ? 'selected' : ''}>${i < 4 ? context + ' · ' : ''}${title}</option>`).join('')}
+    </select></label>`
+}

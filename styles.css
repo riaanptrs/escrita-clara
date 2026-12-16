@@ -225,3 +225,4 @@ button:disabled{opacity:.45;cursor:default}
  .path-list small{display:block}
  .pathways .panel{padding:16px}
 }
+.hero .school-choice,.hero .school-choice select{width:100%;min-width:0}

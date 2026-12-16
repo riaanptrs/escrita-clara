@@ -1,4 +1,4 @@
-import { pathways, enemReview, pathStep } from './pathways.js'
+import { pathways, enemReview, pathStep, schoolSelect } from './pathways.js?v=etapas-2'
 import { workshops, guideDirectory, homeTitle } from './catalog.js'
 import { intermediate } from './intermediate.js'
 import { phrases, challenges } from './useful-language.js'
@@ -134,8 +134,8 @@ function home() {
     <div><p class="eyebrow">${tr('Oficina de escrita bilíngue', 'Bilingual writing workshop')}</p>
     <h1>${tr('Escreva com<br><em>mais clareza.</em>', 'Write with<br><em>confidence.</em>')}</h1>
     <p>${portuguese() ? 'Escolha sua etapa escolar, um gênero textual ou uma habilidade e pratique com modelos e revisão guiada.' : tr('Escolha o idioma e o nível de apoio para praticar com exemplos, exercícios e revisão guiada.', 'Choose your language and level to practise with examples, short exercises and guided revision.')}</p>
-    <div class="settings">${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}${portuguese() ? '' : levelSelect()}</div>
-    <div class="actions">${portuguese() ? '<button class="button" data-jump="path-title">Escolher minha trilha →</button>' : button('lesson', tr('Começar a escrever →', 'Start writing →'))}
+    <div class="settings">${language('target', tr('Idioma da prática', 'Practice language'), prefs.target)}${portuguese() ? schoolSelect(prefs.mode, prefs.selections) : levelSelect()}</div>
+    <div class="actions">${portuguese() ? '<button class="button" data-jump="path-title">Ver minha trilha →</button>' : button('lesson', tr('Começar a escrever →', 'Start writing →'))}
     <a href="#diagnostic">${tr('Por onde começar?', 'Where should I start?')}</a></div></div>
     <div class="notebook">
       <div class="sheet" aria-live="polite">
@@ -658,6 +658,9 @@ function render() {
         prefs.practiceOverride = undefined
       } else if (field === 'target') {
         prefs.practiceOverride = select.value === prefs.ui ? undefined : select.value
+      } else if (field === 'school') {
+        prefs.mode = 'school'
+        prefs.selections.school = Number(select.value)
       } else if (field === 'level') {
         prefs.levels[prefs.target] = select.value
       } else {
